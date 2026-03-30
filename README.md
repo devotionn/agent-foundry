@@ -2,9 +2,11 @@
 
 Portfolio-ready open-source workspace for AI agent engineering.
 
+English below. 中文版见后文。
+
 `Agent Foundry` is a practical repository for learning, building, and showcasing AI agent systems end to end. It combines structured tutorials, reusable engineering patterns, and production-style workspaces in one place.
 
-这是一个同时服务于教程学习、工程实验和作品集展示的 AI Agent 仓库。
+This is an open-source AI agent engineering repository for structured learning, real project work, and portfolio-ready delivery.
 
 ## Why This Repo Exists
 
@@ -116,3 +118,120 @@ That means:
 ## Status
 
 This is an actively evolving repository. The tutorials are the learning spine, and the `workspaces/` directory is the delivery layer.
+
+---
+
+## 中文版
+
+`Agent Foundry` 是一个面向 AI Agent 工程的开源工作区仓库，用来同时承载系统化教程、工程实验和可以放进作品集的完整项目。
+
+## 这个仓库是做什么的
+
+- 从基础开始学习 Agent 工程，而不是只停留在 demo 层。
+- 把提示词工程、工具调用、LangGraph、RAG、评测和可观测性串成一条完整学习路径。
+- 把真实项目和教程放在同一个仓库里，让学习内容直接连接到作品输出。
+- 保持 `workspaces/` 可拆分，后续可以独立演化为单独仓库。
+
+## 这里有什么
+
+- 基础能力：Prompt Engineering、异步 Python、Function Calling、Memory、Structured Output、测试与日志。
+- 框架实践：LangChain、LangGraph、检索链路、向量数据库、评测闭环。
+- 项目工作区：带 API、前端、测试、文档和部署配置的完整 Agent 项目。
+- 工程化配套：环境配置、测试夹具、路线图文档、可持续扩展的仓库结构。
+
+## 仓库结构
+
+| 路径 | 说明 |
+| --- | --- |
+| `docs/` | 学习笔记、路线图、阶段文档、参考资料 |
+| `projects/` | 分阶段教程代码和逐步搭建的示例 |
+| `requirements/` | 不同学习阶段共用的依赖清单 |
+| `tests/` | 教程阶段对应的离线测试 |
+| `workspaces/` | 更接近生产项目形态的 Agent 工作区 |
+
+## 重点工作区
+
+| 工作区 | 技术栈 | 关注点 |
+| --- | --- | --- |
+| [`workspaces/smart-doc-agent`](workspaces/smart-doc-agent/README.md) | FastAPI, LangGraph, ChromaDB, Next.js | 文档问答、基于证据的回答、引用与 RAG |
+| [`workspaces/support-ops-agent`](workspaces/support-ops-agent/README.md) | FastAPI, LangGraph, evals, HITL console, Next.js | 工单处理、审核流、审计链路、Agent Runtime、检索 |
+
+## 学习路径
+
+1. **Phase 0**：环境准备、Python 工具链、命令行和调试基础。
+2. **Phase 1**：不依赖框架，从原理层搭建单 Agent 基础能力。
+3. **Phase 2**：进入 LangChain、LangGraph、RAG、检索工程和工作流编排。
+4. **Phase 3**：作品集包装、面试准备和进一步进阶方向。
+5. **Workspaces**：把学习路径沉淀为可以展示和扩展的真实项目。
+
+如果你第一次进入这个仓库，建议从这里开始：
+
+- [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md)
+- [`workspaces/README.md`](workspaces/README.md)
+
+## 快速开始
+
+### 1. 创建虚拟环境
+
+Windows PowerShell：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Linux / macOS：
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+```
+
+### 2. 安装共享依赖
+
+```bash
+pip install -r requirements.txt
+```
+
+### 3. 配置环境变量
+
+```powershell
+Copy-Item .env.example .env
+```
+
+然后在 `.env` 中填写实际需要的 API Key。
+
+### 4. 运行教程测试
+
+```bash
+python -m unittest discover tests/phase1 -v
+python -m unittest discover tests/phase2 -v
+```
+
+### 5. 进入具体工作区
+
+每个工作区都有自己的安装、启动和运行说明：
+
+- [`workspaces/smart-doc-agent/README.md`](workspaces/smart-doc-agent/README.md)
+- [`workspaces/support-ops-agent/README.md`](workspaces/support-ops-agent/README.md)
+
+## 仓库上传原则
+
+这个仓库会保留源码、文档、测试、示例数据和可复现配置，但不会把本地环境和敏感数据提交到 Git。
+
+也就是说：
+
+- 应该提交：源码、教程资料、测试、提示词、文档、锁文件、`.env.example`
+- 不应提交：`.env`、真实 API Key、本地数据库、向量索引、`node_modules`、`.next`、`.venv`、缓存目录
+- 一次性本地脚本如果不属于正式开发流程，也应当保留在本地，不进入公开仓库
+
+## 适合谁看
+
+- 想从 demo 过渡到工程化 Agent 系统的开发者
+- 想系统学习而不是零散看笔记的学习者
+- 想快速了解项目能力、工程思路和实现深度的面试官、招聘方或协作者
+
+## 当前状态
+
+这个仓库会持续演进。教程是主干，`workspaces/` 是可交付项目层。
