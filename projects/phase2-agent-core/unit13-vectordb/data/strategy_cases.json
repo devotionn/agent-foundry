@@ -1,0 +1,51 @@
+[
+  {
+    "case_id": "strat01_tiny_low",
+    "doc_count": 500,
+    "update_frequency": "low",
+    "expected_engine": "InMemory/Chroma",
+    "teaching_note": "500 篇文档，低更新频率：数据量小，InMemory 或 Chroma 简单即可"
+  },
+  {
+    "case_id": "strat02_tiny_high",
+    "doc_count": 1000,
+    "update_frequency": "high",
+    "expected_engine": "InMemory/Chroma",
+    "teaching_note": "1000 篇文档，高更新频率：数量仍小，Chroma upsert 足够应对"
+  },
+  {
+    "case_id": "strat03_medium_high",
+    "doc_count": 50000,
+    "update_frequency": "high",
+    "expected_engine": "ChromaDB",
+    "teaching_note": "5万文档，高更新频率：需要持久化 + 频繁 upsert，ChromaDB 更合适"
+  },
+  {
+    "case_id": "strat04_medium_low",
+    "doc_count": 50000,
+    "update_frequency": "low",
+    "expected_engine": "FAISS",
+    "teaching_note": "5万文档，低更新频率：以读为主，FAISS 检索更快"
+  },
+  {
+    "case_id": "strat05_medium_medium",
+    "doc_count": 100000,
+    "update_frequency": "medium",
+    "expected_engine": "FAISS",
+    "teaching_note": "10万文档，中等更新频率：FAISS，定期批量重建索引"
+  },
+  {
+    "case_id": "strat06_large_low",
+    "doc_count": 500000,
+    "update_frequency": "low",
+    "expected_engine": "FAISS/HNSW or Milvus",
+    "teaching_note": "50万文档：必须工程化索引，HNSW 近似最近邻或 Milvus 分布式"
+  },
+  {
+    "case_id": "strat07_large_high",
+    "doc_count": 1000000,
+    "update_frequency": "high",
+    "expected_engine": "FAISS/HNSW or Milvus",
+    "teaching_note": "百万文档，高更新：只有分布式向量数据库能应对"
+  }
+]

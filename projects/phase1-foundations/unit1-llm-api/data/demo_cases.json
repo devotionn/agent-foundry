@@ -1,0 +1,58 @@
+{
+  "hello_intro": {
+    "system_prompt": "你是一个友好的 AI 助手。回答要简洁清晰，不超过 80 字。",
+    "user_prompt": "用一句话介绍你自己，然后简单说说 LLM 是什么。"
+  },
+  "temperature_case": {
+    "prompt": "用 5 个字描述今天的心情",
+    "temperatures": [0.0, 0.5, 1.0]
+  },
+  "streaming_case": {
+    "system_prompt": "回答简洁，不超过 60 字。",
+    "user_prompt": "用 3 句话解释什么是 API"
+  },
+  "sample_history": [
+    {
+      "role": "system",
+      "content": "你是小智，一位帮助初学者学习 AI 的导师。"
+    },
+    {
+      "role": "user",
+      "content": "什么是 API？"
+    },
+    {
+      "role": "assistant",
+      "content": "API 是程序与程序之间沟通的接口。"
+    },
+    {
+      "role": "user",
+      "content": "那 LLM API 和普通天气 API 最大的区别是什么？请用很容易懂的比喻解释给我。"
+    }
+  ],
+  "multi_turn_demo": [
+    {
+      "role": "system",
+      "content": "你是小智，一位帮助初学者学习 AI 的导师。"
+    },
+    {
+      "role": "user",
+      "content": "什么是 messages 列表？"
+    },
+    {
+      "role": "assistant",
+      "content": "messages 是你每次发给 LLM 的「完整对话记录本」——一个列表，每条记录说明谁（role）说了什么（content）。"
+    },
+    {
+      "role": "user",
+      "content": "为什么每次都要发完整历史，不能只发最新这句话？"
+    },
+    {
+      "role": "assistant",
+      "content": "因为 LLM 是无状态的：每次 API 调用在服务端都是全新请求，服务器不存任何「上次聊了什么」。你不带历史，模型就不知道上文，对话就断了。"
+    },
+    {
+      "role": "user",
+      "content": "明白了，那一直加下去历史会不会越来越长、花越来越多钱？"
+    }
+  ]
+}

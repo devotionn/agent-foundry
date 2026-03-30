@@ -1,0 +1,101 @@
+[
+  {
+    "case_id": "man01_first_build",
+    "description": "\u9996\u6b21\u5efa\u7d22\u5f15\uff1a\u4e4b\u524d\u6ca1\u6709\u4efb\u4f55 manifest",
+    "previous": {},
+    "current": {
+      "chroma-engineering.md": "abc123",
+      "faiss-engineering.md": "def456"
+    },
+    "expected_needs_rebuild": true,
+    "expected_added_count": 2,
+    "expected_removed_count": 0,
+    "expected_changed_count": 0,
+    "teaching_note": "\u7b2c\u4e00\u6b21\u8fd0\u884c\uff1aprevious \u4e3a\u7a7a\uff0c\u6240\u6709\u6587\u6863\u90fd\u662f added\uff0c\u5fc5\u987b\u5168\u91cf\u5efa\u7d22\u5f15"
+  },
+  {
+    "case_id": "man02_no_change",
+    "description": "\u5185\u5bb9\u65e0\u53d8\u5316\uff1a\u518d\u6b21\u8fd0\u884c\uff0c\u6587\u4ef6\u672a\u4fee\u6539",
+    "previous": {
+      "chroma-engineering.md": "abc123",
+      "faiss-engineering.md": "def456"
+    },
+    "current": {
+      "chroma-engineering.md": "abc123",
+      "faiss-engineering.md": "def456"
+    },
+    "expected_needs_rebuild": false,
+    "expected_added_count": 0,
+    "expected_removed_count": 0,
+    "expected_changed_count": 0,
+    "teaching_note": "\u54c8\u5e0c\u5b8c\u5168\u76f8\u540c\uff1a\u65e0\u9700\u91cd\u5efa\uff0c\u8fd9\u662f manifest diff \u7684\u6838\u5fc3\u4ef7\u5024\u2014\u2014\u907f\u514d\u6d6a\u8d39\u91cd\u5efa"
+  },
+  {
+    "case_id": "man03_one_changed",
+    "description": "\u4e00\u7bc7\u6587\u6863\u88ab\u4fee\u6539",
+    "previous": {
+      "chroma-engineering.md": "abc123",
+      "faiss-engineering.md": "def456"
+    },
+    "current": {
+      "chroma-engineering.md": "abc123_modified",
+      "faiss-engineering.md": "def456"
+    },
+    "expected_needs_rebuild": true,
+    "expected_added_count": 0,
+    "expected_removed_count": 0,
+    "expected_changed_count": 1,
+    "teaching_note": "\u54c8\u5e0c\u53d8\u4e86\uff1a\u8fd9\u7bc7\u6587\u6863\u7684\u5207\u5757\u9700\u8981\u66f4\u65b0\uff0c\u53ea\u91cd\u5efa\u6539\u53d8\u7684\u90e8\u5206\uff08\u5c1d\u8bd5\u589e\u91cf\u66f4\u65b0\uff09"
+  },
+  {
+    "case_id": "man04_new_doc_added",
+    "description": "\u65b0\u589e\u4e00\u7bc7\u6587\u6863",
+    "previous": {
+      "chroma-engineering.md": "abc123"
+    },
+    "current": {
+      "chroma-engineering.md": "abc123",
+      "faiss-engineering.md": "def456"
+    },
+    "expected_needs_rebuild": true,
+    "expected_added_count": 1,
+    "expected_removed_count": 0,
+    "expected_changed_count": 0,
+    "teaching_note": "\u6587\u6863\u5e93\u6269\u5145\uff1a\u65b0\u6587\u6863\u5fc5\u987b\u5207\u5757\u548c\u5efa\u7d22\u5f15"
+  },
+  {
+    "case_id": "man05_doc_removed",
+    "description": "\u4e00\u7bc7\u6587\u6863\u88ab\u5220\u9664",
+    "previous": {
+      "chroma-engineering.md": "abc123",
+      "faiss-engineering.md": "def456"
+    },
+    "current": {
+      "chroma-engineering.md": "abc123"
+    },
+    "expected_needs_rebuild": true,
+    "expected_added_count": 0,
+    "expected_removed_count": 1,
+    "expected_changed_count": 0,
+    "teaching_note": "\u9700\u8981\u4ece\u7d22\u5f15\u4e2d\u5220\u9664\u8be5\u6587\u6863\u7684\u5207\u5757\uff08\u5c1d\u8bd5\u589e\u91cf\u66f4\u65b0\uff09"
+  },
+  {
+    "case_id": "man06_mixed_changes",
+    "description": "\u6df7\u5408\u53d8\u66f4\uff1a\u65b0\u589e + \u5220\u9664 + \u4fee\u6539",
+    "previous": {
+      "doc-a.md": "hash_a",
+      "doc-b.md": "hash_b",
+      "doc-c.md": "hash_c"
+    },
+    "current": {
+      "doc-b.md": "hash_b_changed",
+      "doc-c.md": "hash_c",
+      "doc-d.md": "hash_d"
+    },
+    "expected_needs_rebuild": true,
+    "expected_added_count": 1,
+    "expected_removed_count": 1,
+    "expected_changed_count": 1,
+    "teaching_note": "doc-a \u5220\u9664\uff0cdoc-b \u5185\u5bb9\u4fee\u6539\uff0cdoc-d \u65b0\u589e\uff1a\u4e09\u79cd\u53d8\u66f4\u540c\u65f6\u53d1\u751f"
+  }
+]

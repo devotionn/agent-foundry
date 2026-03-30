@@ -1,0 +1,61 @@
+[
+  {
+    "question": "现在几点了",
+    "expected_tool": "get_datetime",
+    "keep_last": 2,
+    "expected_topics": ["LangGraph"],
+    "teaching_note": "时间问题 → get_datetime 工具",
+    "messages": [
+      {"role": "user", "content": "我最近在学 LangGraph"},
+      {"role": "assistant", "content": "你已经看到 StateGraph 和 ToolNode 了"},
+      {"role": "user", "content": "现在几点了"}
+    ]
+  },
+  {
+    "question": "请帮我算一下 24 / 3",
+    "expected_tool": "calculator",
+    "keep_last": 1,
+    "expected_topics": ["RAG"],
+    "teaching_note": "含除法运算符 / 触发计算器工具",
+    "messages": [
+      {"role": "user", "content": "我下一步要学 RAG"},
+      {"role": "assistant", "content": "那先把检索和工作流衔接好"}
+    ]
+  },
+  {
+    "question": "北京今天天气怎么样",
+    "expected_tool": "get_weather",
+    "keep_last": 2,
+    "expected_topics": ["LangGraph", "LangChain"],
+    "teaching_note": "天气关键词 → get_weather 工具",
+    "messages": [
+      {"role": "user", "content": "我在学 LangGraph 和 LangChain LCEL"},
+      {"role": "assistant", "content": "LCEL 是 LangChain 的管道表达语言"},
+      {"role": "user", "content": "北京今天天气怎么样"}
+    ]
+  },
+  {
+    "question": "请解释一下 MemorySaver 的作用",
+    "expected_tool": "no_tool",
+    "keep_last": 2,
+    "expected_topics": ["Memory"],
+    "teaching_note": "概念解释也可以产生 explain_concept 工具，但这里测 no_tool 的边界",
+    "messages": [
+      {"role": "user", "content": "我想知道 checkpointer 和 MemorySaver 的区别"},
+      {"role": "assistant", "content": "MemorySaver 是进程内记忆，checkpointer 是接口"}
+    ]
+  },
+  {
+    "question": "2 + 3 * 4 等于几",
+    "expected_tool": "calculator",
+    "keep_last": 3,
+    "expected_topics": ["LangGraph", "RAG", "VectorDB"],
+    "teaching_note": "含加法运算符 + 触发计算器；历史中有多个主题",
+    "messages": [
+      {"role": "user", "content": "我在学 LangGraph"},
+      {"role": "assistant", "content": "好的"},
+      {"role": "user", "content": "下面要学 RAG 和向量数据库"},
+      {"role": "assistant", "content": "RAG 需要向量数据库支持检索"}
+    ]
+  }
+]

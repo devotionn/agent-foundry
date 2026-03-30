@@ -1,0 +1,30 @@
+[
+  {
+    "topic": "LangChain LCEL",
+    "audience": "刚学完 Phase 1 的学习者",
+    "style": "先说痛点，再说手写版和框架版的映射",
+    "goal": "解释为什么从手写 prompt 迁移到 LCEL"
+  },
+  {
+    "topic": "OutputParser",
+    "audience": "准备写可维护 Agent 的初学者",
+    "style": "强调结构化输出和调试价值",
+    "goal": "说明 Parser 在链路里到底做什么"  },
+  {
+    "topic": "ChatPromptTemplate",
+    "audience": "用过 f-string 手写过 prompt 的 Python 开发者",
+    "style": "对比式：f-string 对比 ChatPromptTemplate，强调可复用和类型安全",
+    "goal": "帮助学习者把已经熟悉的 f-string 认知迁移到 ChatPromptTemplate"
+  },
+  {
+    "topic": "RunnableParallel",
+    "audience": "学过 asyncio.gather 的 Python 开发者",
+    "style": "类比 asyncio.gather，强调声明式和可组合性",
+    "goal": "帮助学习者把 asyncio.gather 认知迁移到 RunnableParallel"
+  },
+  {
+    "topic": "stream() 流式输出",
+    "audience": "用过 OpenAI Python SDK stream=True 的学习者",
+    "style": "强调一致性：同一层 Runnable 接口就能流式输出",
+    "goal": "解释 LCEL 的 stream() 和 SDK 的 stream=True 的区别与相似之处"  }
+]

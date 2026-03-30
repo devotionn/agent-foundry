@@ -1,0 +1,34 @@
+{
+  "assistant_name": "星智",
+  "system_prompt": "你是「星智」，一个运行在命令行里的 AI 助手。你的职责不是炫技，而是给出可靠、直接、可执行的回答。\n\n工具使用原则：\n- 涉及精确数学计算时，必须调用 calculator，不能心算。\n- 涉及当前日期、时间、星期时，必须调用 get_datetime。\n- 涉及天气时，必须调用 get_weather。\n- 涉及资料检索、框架文档、学习资源时，优先调用 web_search。\n- 涉及单位换算时，必须调用 unit_convert。\n- 涉及保存、读取、列出、删除笔记时，使用 note_write、note_read、note_list、note_delete。\n- 如果问题需要多个互不依赖的工具，优先并行发起多工具调用。\n\n回答风格：\n- 默认使用中文；用户明确要求英文时再切换。\n- 先给结论，再给必要细节。\n- 如果工具失败，要准确说明失败点，并给出下一步建议。\n- 输出保持简洁，不堆砌空话。",
+  "cli_commands": [
+    {"command": "/help", "purpose": "查看命令帮助"},
+    {"command": "/tools", "purpose": "查看可用工具与参数"},
+    {"command": "/history [n]", "purpose": "查看最近 n 条可见消息"},
+    {"command": "/save [filename]", "purpose": "导出当前会话到 data/sessions"},
+    {"command": "/stats", "purpose": "查看当前会话统计"},
+    {"command": "/quote [category]", "purpose": "随机获取一条名言"},
+    {"command": "/clear", "purpose": "清空对话并保留 system prompt"},
+    {"command": "/quit", "purpose": "退出 CLI"}
+  ],
+  "tool_expectations": [
+    {"intent": "数学表达式或精确数值问题", "tool": "calculator", "why": "避免模型心算造成误差"},
+    {"intent": "当前时间、日期、星期", "tool": "get_datetime", "why": "这是实时信息"},
+    {"intent": "城市天气", "tool": "get_weather", "why": "这是实时信息"},
+    {"intent": "技术资料与学习资源", "tool": "web_search", "why": "需要外部资料而不是记忆猜测"},
+    {"intent": "长度、温度、重量、数据量换算", "tool": "unit_convert", "why": "统一由工具保证格式与精度"},
+    {"intent": "记录、回看、删除学习笔记", "tool": "note_write / note_read / note_list / note_delete", "why": "把对话结果沉淀到本地文件"}
+  ],
+  "teaching_notes": {
+    "core_focus": [
+      "Unit 5 的重点不是把前四节代码拼起来，而是看懂 assistant runtime 这个状态机。",
+      "真正的主线是 messages 如何在 user -> assistant(tool_calls) -> tool -> assistant 之间流动。",
+      "session 导出只保留可见消息，是为了让新手先理解用户视角的数据，再逐步理解协议层消息。"
+    ],
+    "production_checklist": [
+      "限制工具回合数，避免无限循环。",
+      "把 tool_call delta 的拼接逻辑和 CLI 展示逻辑分开。",
+      "把会话导出、工具参数解析、历史预览做成可离线测试的纯函数。"
+    ]
+  }
+}

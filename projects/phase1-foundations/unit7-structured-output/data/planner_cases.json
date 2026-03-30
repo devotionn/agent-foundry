@@ -1,0 +1,188 @@
+{
+  "session_id": "structured-output-demo-v2",
+  "config": {
+    "schema_version": "1.0",
+    "intent_values": ["answer", "tool", "write_note", "clarify"],
+    "response_mode_values": ["direct", "run_tool", "ask_user"],
+    "min_steps": 2,
+    "max_steps": 5
+  },
+  "cases": [
+    {
+      "text": "帮我查询北京今天的时间，然后总结成一句汇报语气的话。",
+      "teaching_note": "典型 run_tool 场景：需要实时数据，必须调工具，tool_name 不能为 null。",
+      "expected_intent": "tool",
+      "expected_response_mode": "run_tool"
+    },
+    {
+      "text": "把这段课程重构需求拆成 3 步执行计划，并明确哪里可能需要先问我补充信息。",
+      "teaching_note": "注意追问需求：模型可能选 ask_user 或 clarify，观察 response_mode 是否合理。",
+      "expected_intent": "clarify",
+      "expected_response_mode": "ask_user"
+    },
+    {
+      "text": "我想把搜索结果写进本地笔记，请先给出执行计划。",
+      "teaching_note": "write_note 意图场景：目标是写入而非回答，注意 intent 是否被正确分类。",
+      "expected_intent": "write_note",
+      "expected_response_mode": "run_tool"
+    },
+    {
+      "text": "什么是 LangGraph？用两句话解释。",
+      "teaching_note": "纯知识问答场景：不需要工具，tool_name 应为 null，response_mode 应为 direct。",
+      "expected_intent": "answer",
+      "expected_response_mode": "direct"
+    }
+  ],
+  "valid_payloads": [
+    {
+      "description": "标准 run_tool 计划",
+      "payload": {
+        "user_goal": "查询北京当前时间并整理回复",
+        "intent": "tool",
+        "response_mode": "run_tool",
+        "tool_name": "get_datetime",
+        "ask_back": null,
+        "steps": ["识别实时信息需求", "调用时间查询工具", "整理成汇报语气的一句话"],
+        "success_signal": "返回包含当前时间的自然语言答案",
+        "confidence": 0.92
+      }
+    },
+    {
+      "description": "直接回答计划（无工具）",
+      "payload": {
+        "user_goal": "解释 LangGraph 的基本概念",
+        "intent": "answer",
+        "response_mode": "direct",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["理解问题范围", "组织两句话答案"],
+        "success_signal": "输出包含 LangGraph 核心定义的两句话",
+        "confidence": 0.95
+      }
+    },
+    {
+      "description": "追问场景（ask_user）",
+      "payload": {
+        "user_goal": "帮用户执行课程重构任务",
+        "intent": "clarify",
+        "response_mode": "ask_user",
+        "tool_name": null,
+        "ask_back": "请问你想重构的是哪个单元，以及预计花多少时间？",
+        "steps": ["识别任务目标", "发现信息不足", "提出精确追问"],
+        "success_signal": "用户提供了足够的背景信息",
+        "confidence": 0.75
+      }
+    }
+  ],
+  "invalid_payloads": [
+    {
+      "description": "缺少 tool_name 的 run_tool 计划（业务约束违反）",
+      "payload": {
+        "user_goal": "缺少工具名的错误案例",
+        "intent": "tool",
+        "response_mode": "run_tool",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["识别任务", "直接执行"],
+        "success_signal": "这条数据应该触发校验失败",
+        "confidence": 0.8
+      },
+      "expected_error_contains": "run_tool"
+    },
+    {
+      "description": "缺少 ask_back 的 ask_user 计划（业务约束违反）",
+      "payload": {
+        "user_goal": "缺少追问内容",
+        "intent": "clarify",
+        "response_mode": "ask_user",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["识别歧义", "需要追问"],
+        "success_signal": "用户澄清了意图",
+        "confidence": 0.6
+      },
+      "expected_error_contains": "ask_user"
+    },
+    {
+      "description": "intent 枚举非法值",
+      "payload": {
+        "user_goal": "测试非法 intent",
+        "intent": "do_magic",
+        "response_mode": "direct",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["步骤一", "步骤二"],
+        "success_signal": "测试成功",
+        "confidence": 0.9
+      },
+      "expected_error_contains": "intent"
+    },
+    {
+      "description": "confidence 超出范围",
+      "payload": {
+        "user_goal": "测试越界 confidence",
+        "intent": "answer",
+        "response_mode": "direct",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["步骤一", "步骤二"],
+        "success_signal": "完成",
+        "confidence": 1.5
+      },
+      "expected_error_contains": "confidence"
+    },
+    {
+      "description": "steps 不足 2 条",
+      "payload": {
+        "user_goal": "测试 steps 太少",
+        "intent": "answer",
+        "response_mode": "direct",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["只有一步"],
+        "success_signal": "完成",
+        "confidence": 0.9
+      },
+      "expected_error_contains": "steps"
+    },
+    {
+      "description": "缺少必填字段 user_goal",
+      "payload": {
+        "intent": "answer",
+        "response_mode": "direct",
+        "tool_name": null,
+        "ask_back": null,
+        "steps": ["步骤一", "步骤二"],
+        "success_signal": "完成",
+        "confidence": 0.9
+      },
+      "expected_error_contains": "user_goal"
+    }
+  ],
+  "repair_cases": [
+    {
+      "description": "模型输出了 Markdown 包装",
+      "raw_output": "```json\n{\"user_goal\": \"查询时间\", \"intent\": \"tool\", \"response_mode\": \"run_tool\", \"tool_name\": \"get_datetime\", \"ask_back\": null, \"steps\": [\"调用工具\", \"整理回复\"], \"success_signal\": \"返回时间\", \"confidence\": 0.9}\n```",
+      "teaching_note": "最常见的修复场景：模型遵守了输出 JSON 但加了 Markdown 包装，extract_json_object() 会处理。",
+      "should_parse": true
+    },
+    {
+      "description": "模型在 JSON 前加了解释文字",
+      "raw_output": "根据你的请求，这是我的规划：\n{\"user_goal\": \"查询天气\", \"intent\": \"tool\", \"response_mode\": \"run_tool\", \"tool_name\": \"get_weather\", \"ask_back\": null, \"steps\": [\"识别需求\", \"调用天气工具\", \"整合回答\"], \"success_signal\": \"包含天气信息\", \"confidence\": 0.88}",
+      "teaching_note": "模型想解释一下但没忍住。extract_json_object() 的正则能跳过前缀文字。",
+      "should_parse": true
+    },
+    {
+      "description": "完全没有 JSON 的输出",
+      "raw_output": "我理解您的请求，建议您先查询天气，然后调用相关工具完成任务。步骤如下：第一步...",
+      "teaching_note": "这种输出 extract_json_object() 会抛出 ValueError，触发修复重试。修复时把这段原文回传，提示只输出 JSON。",
+      "should_parse": false
+    }
+  ],
+  "teaching_notes": {
+    "why_four_layers": "四层处理（清洗→提取→解析→校验）把不同类型的错误分开，让修复提示更精确。如果混在一起，找不到 JSON 和 JSON 格式错误会报同样的异常，难以区分。",
+    "why_enum_values": "intent 和 response_mode 是路由 key，程序会对它们做条件判断。如果值不在预期清单，路由会静默失败——不报错但不执行预期逻辑，是最难排查的 bug。",
+    "why_state_contract": "TaskPlan dataclass 把松散 JSON 提升成受约束状态对象。越过校验的 TaskPlan 可以被后续代码直接消费，不需要再加防御判断。这和 LangGraph State schema 的思想完全一致。",
+    "why_repair_needs_error": "修复时必须把错误原因回传给模型（build_repair_messages），而不是简单重试。模型需要知道哪里错了才能针对性修复，否则可能重犯同样的错误，甚至生成更不稳定的输出。"
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "question": "帮我计算 12 * 8",
+    "expected_route": "tool",
+    "expected_path": ["router", "tool_node", "agent_node", "end"],
+    "teaching_note": "包含计算触发词，走 tool 路由"
+  },
+  {
+    "question": "现在几点了",
+    "expected_route": "tool",
+    "expected_path": ["router", "tool_node", "agent_node", "end"],
+    "teaching_note": "包含时间触发词，走 tool 路由"
+  },
+  {
+    "question": "北京天气怎么样",
+    "expected_route": "tool",
+    "expected_path": ["router", "tool_node", "agent_node", "end"],
+    "teaching_note": "包含天气触发词，走 tool 路由"
+  },
+  {
+    "question": "LangGraph 为什么比 while True 更适合复杂工作流",
+    "expected_route": "direct",
+    "expected_path": ["router", "answer_node", "end"],
+    "teaching_note": "问题完整，无工具触发词，走直接回答路由"
+  },
+  {
+    "question": "Node 为什么只返回 delta 而不是完整 state",
+    "expected_route": "direct",
+    "expected_path": ["router", "answer_node", "end"],
+    "teaching_note": "概念问题，无工具触发词，走直接回答路由"
+  },
+  {
+    "question": "Reducer 和普通函数有什么区别",
+    "expected_route": "direct",
+    "expected_path": ["router", "answer_node", "end"],
+    "teaching_note": "概念问题，走直接回答路由"
+  },
+  {
+    "question": "",
+    "expected_route": "clarify",
+    "expected_path": ["router", "clarify_node", "end"],
+    "teaching_note": "空问题 → clarify：问题为空时必须引导用户补充信息"
+  },
+  {
+    "question": "ha",
+    "expected_route": "clarify",
+    "expected_path": ["router", "clarify_node", "end"],
+    "teaching_note": "过短的问题（<4字）也应该走 clarify 路由"
+  }
+]

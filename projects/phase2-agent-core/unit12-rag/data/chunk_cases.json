@@ -1,0 +1,42 @@
+[
+  {
+    "case_id": "chk01_basic_overlap",
+    "text": "aaaaaaaaaaaaaaaaaaaa",
+    "chunk_size": 10,
+    "chunk_overlap": 3,
+    "expected_chunk_count": 3,
+    "description": "20字文本，每块10字，重叠3字 → 3块：[0:10], [7:17], [14:20]"
+  },
+  {
+    "case_id": "chk02_short_one_chunk",
+    "text": "hello",
+    "chunk_size": 20,
+    "chunk_overlap": 5,
+    "expected_chunk_count": 1,
+    "description": "5字文本比 chunk_size(20) 更短，整体作为一块"
+  },
+  {
+    "case_id": "chk03_no_overlap",
+    "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "chunk_size": 10,
+    "chunk_overlap": 0,
+    "expected_chunk_count": 3,
+    "description": "30字文本，overlap=0，精确切成3块不重叠"
+  },
+  {
+    "case_id": "chk04_verify_overlap_math",
+    "text": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij",
+    "chunk_size": 20,
+    "chunk_overlap": 5,
+    "expected_chunk_count": 5,
+    "description": "80字文本，chunk_size=20，overlap=5 → 5块：[0,20),[15,35),[30,50),[45,65),[60,80)"
+  },
+  {
+    "case_id": "chk05_empty_text",
+    "text": "",
+    "chunk_size": 10,
+    "chunk_overlap": 2,
+    "expected_chunk_count": 0,
+    "description": "空文本应返回空列表，没有任何块"
+  }
+]

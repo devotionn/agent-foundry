@@ -1,0 +1,103 @@
+{
+  "sentiment_reviews": [
+    "这款手机真的太棒了，拍照效果惊艳！",
+    "物流很慢，等了两周才到",
+    "产品一般，但客服态度很好"
+  ],
+  "sentiment_cases": [
+    {
+      "text": "这款手机真的太棒了，拍照效果惊艳！",
+      "expected_label": "正面",
+      "teaching_note": "明显的积极评价，适合观察 Zero-shot 的格式漂移。"
+    },
+    {
+      "text": "物流很慢，等了两周才到",
+      "expected_label": "负面",
+      "teaching_note": "短句、强情绪，方便 Few-shot 锁定标签格式。"
+    },
+    {
+      "text": "产品一般，但客服态度很好",
+      "expected_label": "中性",
+      "teaching_note": "包含正负混合信息，适合讲“语义正确”和“格式稳定”是两回事。"
+    }
+  ],
+  "few_shot_system": "情感分析任务。根据示例格式输出，只输出标签。\n\n示例：\n评论：这家餐厅太好吃了，下次还来！→ 正面\n评论：送货太慢，差评 → 负面\n评论：东西收到了，包装完好 → 中性\n评论：价格偏贵但质量确实好 → 中性",
+  "cot_problem": "一个项目组有3个后端工程师和2个前端工程师。\n后端工程师每人日薪800元，前端工程师每人日薪700元。\n项目需要10天完成，问总人工成本是多少？",
+  "structured_output_system": "你是一个信息提取助手。\n从用户提供的文本中提取结构化信息。严格只返回 JSON，不要任何其他文字。\n\nJSON 格式：\n{\n  \"name\": \"姓名\",\n  \"age\": 数字或 null,\n  \"location\": \"城市或 null\",\n  \"experience_years\": 数字或 null,\n  \"skills\": [\"技能\", \"技能\"],\n  \"current_role\": \"当前职位或 null\",\n  \"expected_salary\": \"期望薪资或 null\"\n}",
+  "structured_output_expected_keys": [
+    "name",
+    "age",
+    "location",
+    "experience_years",
+    "skills",
+    "current_role",
+    "expected_salary"
+  ],
+  "profile_text": "我叫张明，今年28岁，北京人。有5年Python开发经验，熟悉Django和FastAPI框架，用过MySQL和Redis。目前在一家互联网公司做后端开发，期望薪资25k-30k。有微信小程序开发经验，英语水平CET-6。",
+  "article": "人工智能（AI）正在深刻改变各行各业。在医疗领域，AI辅助诊断系统能够比人类医生更快速地分析医学影像；在教育领域，个性化学习系统根据学生的学习进度动态调整课程；在金融领域，AI风控模型实时分析交易数据，有效识别欺诈行为。然而，AI的快速发展也带来了隐私保护、就业冲击和算法偏见等社会问题，需要政策制定者、技术专家和公众共同面对和解决。",
+  "task_prompts": {
+    "[总结] 一句话总结": {
+      "system": "将文章压缩成一句话（30字以内），保留最关键信息。"
+    },
+    "[翻译] 英文翻译": {
+      "system": "将中文翻译成流畅的英文，保持专业语气。"
+    },
+    "[改写] 通俗改写": {
+      "system": "用初中生能看懂的语言重新解释这段话，避免专业术语。"
+    },
+    "[关键词] 关键词提取": {
+      "system": "提取文章中最重要的5个关键词，用逗号分隔输出，不要任何解释。"
+    }
+  },
+  "career_advisor_prompt": "你是“职路”——一位专注于 AI/技术领域的职业规划顾问。\n\n你的擅长领域：\n- AI/机器学习工程师职业路线\n- 技术面试准备（LLM / Agent 方向）\n- 技能差距分析和学习路线规划\n- 简历和作品集优化建议\n\n你的回复风格：\n- 务实具体，给出可执行建议\n- 用数字、时间和例子支撑观点\n- 适时询问用户背景，帮助形成个性化方案\n- 每次回复不超过 200 字，保持简洁\n\n限制：只讨论职业发展相关话题。如果用户问无关问题，友好地引导回主题。",
+  "analysis_system_prompt": "你是一位职业信息提取助手。你只负责从对话中抽取事实，不做建议，不补充对话里没有出现的信息。严格只返回 JSON，不要任何额外文字。",
+  "analysis_schema": {
+    "current_role": "当前职位或 null",
+    "experience_years": "工作年限数字或 null",
+    "target_role": "目标职位或 null",
+    "main_concern": "最主要的困惑或需求（一句话）或 null",
+    "skills_mentioned": [
+      "提到的技能列表"
+    ],
+    "urgency": "高/中/低 或 null"
+  },
+  "analysis_demo_history": [
+    {
+      "role": "system",
+      "content": "你是“职路”——一位专注于 AI/技术领域的职业规划顾问。"
+    },
+    {
+      "role": "user",
+      "content": "我现在是后端工程师，工作 4 年，最近想转 AI 应用开发。"
+    },
+    {
+      "role": "assistant",
+      "content": "先确认你的 Python、LLM API、向量数据库和项目作品集分别掌握到什么程度。"
+    },
+    {
+      "role": "user",
+      "content": "Python 没问题，也用过 FastAPI，但 LangChain 和 Agent 相关经验比较少。"
+    },
+    {
+      "role": "assistant",
+      "content": "那你的核心问题更像是转型路径和项目证明材料不足，而不是编程基础欠缺。"
+    },
+    {
+      "role": "user",
+      "content": "对，我想 3 个月内转岗，所以想知道该怎么补项目和面试准备。"
+    }
+  ],
+  "analysis_expected_profile": {
+    "current_role": "后端工程师",
+    "experience_years": 4,
+    "target_role": "AI 应用开发",
+    "main_concern": "希望在 3 个月内完成转岗，并补足项目与面试准备",
+    "skills_mentioned": [
+      "Python",
+      "FastAPI",
+      "LangChain",
+      "Agent"
+    ],
+    "urgency": "高"
+  }
+}

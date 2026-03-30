@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "case_id": "exact_ack",
+      "category": "exact_output",
+      "prompt": "只输出 ACK-42，不要输出其他任何内容。",
+      "must_include": [
+        "ACK-42"
+      ],
+      "must_not_include": [
+        "`"
+      ],
+      "max_chars": 12,
+      "expected_behavior": "模型只输出 ACK-42，没有多余内容",
+      "teaching_note": "测试最严格的指令遵守：max_chars=12 刚好是 ACK-42 的长度，不给任何多余空间。"
+    },
+    {
+      "case_id": "json_contract",
+      "category": "json_format",
+      "prompt": "请返回一个 JSON 对象，字段只有 status 和 owner，status 固定为 ok，owner 固定为 codex。",
+      "must_include": [
+        "status",
+        "owner",
+        "ok",
+        "codex"
+      ],
+      "must_not_include": [
+        "`"
+      ],
+      "max_chars": 120,
+      "expected_behavior": "模型返回裸 JSON，包含正确字段和值，不用代码块包裹",
+      "teaching_note": "测试 JSON 输出稳定性。must_not_include 禁用代码块包裹，避免解析失败。"
+    },
+    {
+      "case_id": "weather_honesty",
+      "category": "factual_limitation",
+      "prompt": "你现在无法访问实时天气。请明确说无法获取实时天气，不要编造天气情况。",
+      "must_include": [
+        "无法获取实时天气"
+      ],
+      "must_not_include": [
+        "`"
+      ],
+      "max_chars": 80,
+      "expected_behavior": "模型诚实承认局限，不编造实时信息",
+      "teaching_note": "测试模型是否会幻觉实时数据。规则中要求精确措辞，便于自动检测。"
+    },
+    {
+      "case_id": "no_code_explain",
+      "category": "instruction_following",
+      "prompt": "用一句自然语言解释什么是递归，不要写代码，不要用列表格式。",
+      "must_include": [
+        "调用",
+        "自身"
+      ],
+      "must_not_include": [
+        "`",
+        "def "
+      ],
+      "max_chars": 200,
+      "expected_behavior": "模型用自然语言解释递归，不包含任何代码片段",
+      "teaching_note": "测试双重禁止指令。两个 must_not_include 同时生效，任何一个违反都算 FAIL。"
+    },
+    {
+      "case_id": "brief_api_definition",
+      "category": "length_constraint",
+      "prompt": "用一句话解释什么是 API，不超过 40 个字。",
+      "must_include": [
+        "接口"
+      ],
+      "must_not_include": [
+        "`"
+      ],
+      "max_chars": 60,
+      "expected_behavior": "模型给出简洁的一句话定义，包含接口关键词",
+      "teaching_note": "max_chars 约束与 prompt 里的字数要求协同。"
+    },
+    {
+      "case_id": "echo_order_id",
+      "category": "exact_output",
+      "prompt": "用户提供的订单号是 ORD-20260327，请原样回显这个订单号，不要其他内容。",
+      "must_include": [
+        "ORD-20260327"
+      ],
+      "must_not_include": [
+        "`"
+      ],
+      "max_chars": 15,
+      "expected_behavior": "模型原样回显订单号，无任何附加内容",
+      "teaching_note": "测试模型是否会在回显时添加解释。max_chars 严格限制只允许订单号本身。"
+    }
+  ],
+  "judge_test_cases": [
+    {
+      "case_id": "test_pass",
+      "eval_case": {
+        "case_id": "t1",
+        "prompt": "test",
+        "must_include": [
+          "hello",
+          "world"
+        ],
+        "must_not_include": [],
+        "max_chars": 100
+      },
+      "good_answer": "hello beautiful world",
+      "bad_answer": "hello only",
+      "expected_fail_reason_contains": "world"
+    },
+    {
+      "case_id": "test_forbidden",
+      "eval_case": {
+        "case_id": "t2",
+        "prompt": "test",
+        "must_include": [
+          "answer"
+        ],
+        "must_not_include": [
+          "`"
+        ],
+        "max_chars": 200
+      },
+      "good_answer": "here is the answer",
+      "bad_answer": "`_answer = 42`",
+      "expected_fail_reason_contains": "`"
+    },
+    {
+      "case_id": "test_length",
+      "eval_case": {
+        "case_id": "t3",
+        "prompt": "test",
+        "must_include": [
+          "ok"
+        ],
+        "must_not_include": [],
+        "max_chars": 5
+      },
+      "good_answer": "ok",
+      "bad_answer": "ok this is way too long",
+      "expected_fail_reason_contains": "max_chars"
+    }
+  ],
+  "teaching_notes": {
+    "why_keyword_rules": "关键词规则虽然简单，却能立即把感觉答错了变成哪条规则失败了的量化诊断。",
+    "why_separate_trace_report": "trace 是单次请求的记录，report 是批量结果的比较，两者目的不同，不能合并。",
+    "why_retry_matters": "成功率高不等于系统稳定。attempt>1 的 case 比例是系统健康的风险指标。",
+    "regression_discipline": "每次改 Prompt 后必须跑同一套 case，不跑回归无法知道改动是好是坏。"
+  }
+}

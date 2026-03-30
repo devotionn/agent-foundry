@@ -1,0 +1,76 @@
+{
+  "session_id": "memory-demo-v2",
+  "config": {
+    "window_size": 6,
+    "summary_trigger": 10,
+    "note": "recent_messages 超过 summary_trigger 条时触发压缩；压缩后只保留最近 window_size 条原文"
+  },
+  "turns": [
+    {
+      "text": "我想做一个 AI Agent 学习仓库，目标用户是零基础到初级开发者。",
+      "teaching_note": "第1轮。has_summary=False，recent_messages=2 条"
+    },
+    {
+      "text": "技术栈先以 Python 和 OpenAI 兼容接口为主，不要一开始就上框架。",
+      "teaching_note": "第2轮。recent_messages=4 条，还没到阈值"
+    },
+    {
+      "text": "阶段1里我希望先讲 API、Prompt、异步、Function Calling。",
+      "teaching_note": "第3轮。recent_messages=6 条"
+    },
+    {
+      "text": "另外我还想让课程更强调数据流、配置项、排错方式。",
+      "teaching_note": "第4轮。recent_messages=8 条"
+    },
+    {
+      "text": "请你记住：我的目标读者是转岗和求职人群，学习时间有限。",
+      "teaching_note": "第5轮。recent_messages=10 条，恰好到达阈值，下一轮追加后超过阈值触发压缩"
+    },
+    {
+      "text": "我希望教程风格务实一点，不要只讲概念，要能跑代码。",
+      "teaching_note": "第6轮。追加后 recent_messages=12>10，触发压缩！has_summary 变 True，recent_messages 回落到 6"
+    },
+    {
+      "text": "接下来我要补阶段1缺失内容，你觉得应该优先补什么？",
+      "teaching_note": "第7轮。此时 AI 同时看到：历史摘要（旧目标）+ 最近6条原文（近期细节）"
+    },
+    {
+      "text": "如果我还想把课程最后封成 API 服务，应该在哪个阶段讲？",
+      "teaching_note": "第8轮。观察 AI 是否还记得第1轮说的目标"
+    }
+  ],
+  "fallback_cases": [
+    {
+      "description": "正常情况：旧摘要 + 旧消息都有内容",
+      "existing_summary": "用户目标：构建面向零基础读者的 AI Agent 学习仓库。技术栈：Python + OpenAI 兼容接口。",
+      "old_messages": [
+        {"role": "user",      "content": "课程阶段1应该讲 API、Prompt、异步、Function Calling。"},
+        {"role": "assistant", "content": "好的，这四个主题覆盖了 LLM 应用的核心基础。"},
+        {"role": "user",      "content": "目标读者是转岗和求职人群，时间有限。"},
+        {"role": "assistant", "content": "了解，会优先讲实战操作，减少纯理论。"}
+      ],
+      "must_contain": "用户目标"
+    },
+    {
+      "description": "边界情况：没有现有摘要",
+      "existing_summary": "",
+      "old_messages": [
+        {"role": "user",      "content": "帮我规划一个 AI 学习路线。"},
+        {"role": "assistant", "content": "建议从 LLM API 基础开始。"}
+      ],
+      "must_contain": "最近用户目标"
+    },
+    {
+      "description": "边界情况：消息列表为空",
+      "existing_summary": "用户目标：学 AI 开发。",
+      "old_messages": [],
+      "must_contain": "旧摘要"
+    }
+  ],
+  "teaching_notes": {
+    "why_two_layers": "单纯的全量历史会无限增长，导致 token 费用线性上升并撑破上下文窗口。近端窗口保留最近几轮的对话细节（对话连贯性），远端摘要保留更早历史的核心目标和约束（不丢失大方向）。二者缺一不可。",
+    "why_summary_trigger": "如果每轮都摘要，摘要 API 调用本身也有延迟和费用。设置阈值相当于'攒够一批再处理'，是成本和频率的平衡。",
+    "why_persistence": "没有持久化，你无法观察摘要的具体内容是否符合预期，无法在重启后恢复会话，也无法在排错时回放历史。sessions.json 是记忆系统的'透视窗'。",
+    "frameworks_connection": "LangGraph 的 Checkpointer、LangChain 的 ConversationSummaryBufferMemory、LlamaIndex 的 ChatMemoryBuffer，本质上都是在封装这套手写逻辑：recent window + summary + persistence。Unit 6 手写一遍，是为了让你明白框架帮你做了什么。"
+  }
+}

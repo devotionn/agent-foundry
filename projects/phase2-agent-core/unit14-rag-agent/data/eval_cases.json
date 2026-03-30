@@ -1,0 +1,108 @@
+[
+  {
+    "case_id": "eval_rag_flow",
+    "question": "RAG 的标准流程包含哪些步骤",
+    "answer": "RAG 先检索文档片段，再把片段拼进 Prompt，让模型有根据地生成答案。六步：切块、向量化、检索、格式化、Prompt 组装、生成。",
+    "expected_keywords": [
+      "检索",
+      "Prompt",
+      "生成"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_langgraph_purpose",
+    "question": "LangGraph 解决什么类型的问题",
+    "answer": "LangGraph 适合有状态的多分支工作流。当流程需要分支判断或工具调用循环时，它比手写 while True 更稳定。",
+    "expected_keywords": [
+      "状态",
+      "工作流",
+      "分支"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_career_interview",
+    "question": "AI 工程师面试怎么准备",
+    "answer": "面试通常考察 RAG 系统设计、LangGraph 工作流、Embedding 选型、生产部署经验，建议准备一个可演示的端到端项目。",
+    "expected_keywords": [
+      "面试",
+      "RAG",
+      "项目"
+    ],
+    "expected_route": "career"
+  },
+  {
+    "case_id": "eval_vectordb_diff",
+    "question": "向量数据库和检索引擎有什么区别",
+    "answer": "FAISS 是检索引擎，只管速度；ChromaDB 是向量数据库，在检索引擎上加了持久化、metadata 过滤和增删改查。",
+    "expected_keywords": [
+      "FAISS",
+      "ChromaDB",
+      "持久化"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_agentic_rag",
+    "question": "Agentic RAG 和普通 RAG 有什么核心区别",
+    "answer": "Agentic RAG 在普通 RAG 基础上增加了路由、质量门控和重试机制。路由决定检索哪个知识库，质量门控决定检索结果够不够用，不够用则触发重试或降级。",
+    "expected_keywords": [
+      "路由",
+      "质量门控",
+      "重试"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_retry_logic",
+    "question": "什么情况下 should_retry_retrieval 返回 True",
+    "answer": "当检索结果为空，或者 top-K 中最高的相似度分数低于阈值（默认 0.1）时，函数返回 True，表示需要重试。",
+    "expected_keywords": [
+      "检索",
+      "阈值",
+      "重试"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_career_portfolio",
+    "question": "AI 工程师的作品集应该包含哪些内容",
+    "answer": "作品集应包含端到端的 AI 项目，每个项目要有可运行的代码、README 说明、量化的效果指标，以及解题思路演示。",
+    "expected_keywords": [
+      "项目",
+      "README",
+      "指标"
+    ],
+    "expected_route": "career"
+  },
+  {
+    "case_id": "eval_embedding_choice",
+    "question": "embedding 模型选型时要考虑哪些因素",
+    "answer": "选 embedding 模型需要权衡：向量维度（影响内存和检索速度）、语言支持（中文需要专门模型）、推理延迟、离线可用性。",
+    "expected_keywords": [
+      "向量",
+      "检索",
+      "模型"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_fail_case",
+    "question": "RAG 系统里 chunk 大小怎么选",
+    "answer": "这是一个无关紧要的回答，不包含任何有用信息。",
+    "expected_keywords": [
+      "切块",
+      "overlap",
+      "上下文"
+    ],
+    "expected_route": "tech"
+  },
+  {
+    "case_id": "eval_direct_route",
+    "question": "今天天气不错",
+    "answer": "是的，天气很好。",
+    "expected_keywords": [],
+    "expected_route": "direct"
+  }
+]

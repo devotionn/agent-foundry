@@ -1,0 +1,3 @@
+-r requirements/base.txt
+-r requirements/phase2.txt
+-r requirements/vectordb.txt

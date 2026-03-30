@@ -1,0 +1,119 @@
+[
+  {
+    "case_id": "fc01_simple_eq_match",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 92},
+    "filter": {"topic": {"$eq": "rag"}},
+    "expected": true,
+    "teaching_note": "$eq \u7cbe\u786e\u5339\u914d\uff1atopic='rag' \u4e0e filter \u4e00\u81f4\uff0c\u8fd4\u56de True"
+  },
+  {
+    "case_id": "fc02_simple_eq_no_match",
+    "metadata": {"topic": "langchain", "level": "phase2", "score": 80},
+    "filter": {"topic": {"$eq": "rag"}},
+    "expected": false,
+    "teaching_note": "$eq \u4e0d\u5339\u914d\uff1atopic='langchain' != 'rag'"
+  },
+  {
+    "case_id": "fc03_shorthand_eq_match",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 85},
+    "filter": {"topic": "rag"},
+    "expected": true,
+    "teaching_note": "\u7b80\u5199\u8bed\u6cd5\uff1a{'topic': 'rag'} \u7b49\u4ef7\u4e8e {'topic': {'$eq': 'rag'}}"
+  },
+  {
+    "case_id": "fc04_in_match",
+    "metadata": {"topic": "vectordb", "level": "phase2", "score": 75},
+    "filter": {"topic": {"$in": ["rag", "vectordb", "langchain"]}},
+    "expected": true,
+    "teaching_note": "$in \u5339\u914d\uff1atopic='vectordb' \u5728\u5217\u8868\u4e2d"
+  },
+  {
+    "case_id": "fc05_in_no_match",
+    "metadata": {"topic": "langchain", "level": "phase2", "score": 70},
+    "filter": {"topic": {"$in": ["rag", "vectordb"]}},
+    "expected": false,
+    "teaching_note": "$in \u4e0d\u5339\u914d\uff1atopic='langchain' \u4e0d\u5728 ['rag', 'vectordb'] \u4e2d"
+  },
+  {
+    "case_id": "fc06_gte_match",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 92},
+    "filter": {"score": {"$gte": 90}},
+    "expected": true,
+    "teaching_note": "$gte \u5339\u914d\uff1ascore=92 >= 90"
+  },
+  {
+    "case_id": "fc07_gte_no_match",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 75},
+    "filter": {"score": {"$gte": 90}},
+    "expected": false,
+    "teaching_note": "$gte \u4e0d\u5339\u914d\uff1ascore=75 < 90"
+  },
+  {
+    "case_id": "fc08_lte_match",
+    "metadata": {"topic": "langgraph", "level": "phase2", "score": 70},
+    "filter": {"score": {"$lte": 75}},
+    "expected": true,
+    "teaching_note": "$lte \u5339\u914d\uff1ascore=70 <= 75"
+  },
+  {
+    "case_id": "fc09_and_all_match",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 92},
+    "filter": {"$and": [{"topic": {"$eq": "rag"}}, {"score": {"$gte": 90}}]},
+    "expected": true,
+    "teaching_note": "$and \u5168\u90e8\u6ee1\u8db3\uff1atopic \u548c score \u5747\u7b26\u5408"
+  },
+  {
+    "case_id": "fc10_and_partial_fail",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 75},
+    "filter": {"$and": [{"topic": {"$eq": "rag"}}, {"score": {"$gte": 90}}]},
+    "expected": false,
+    "teaching_note": "$and \u90e8\u5206\u5931\u8d25\uff1atopic \u5339\u914d\u4f46 score=75 < 90\uff0c\u6574\u4f53 False"
+  },
+  {
+    "case_id": "fc11_or_first_match",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 75},
+    "filter": {"$or": [{"topic": {"$eq": "rag"}}, {"score": {"$gte": 90}}]},
+    "expected": true,
+    "teaching_note": "$or \u7b2c\u4e00\u4e2a\u6761\u4ef6\u6ee1\u8db3\uff1atopic='rag'\uff0c\u6574\u4f53 True"
+  },
+  {
+    "case_id": "fc12_or_second_match",
+    "metadata": {"topic": "langgraph", "level": "phase2", "score": 95},
+    "filter": {"$or": [{"topic": {"$eq": "rag"}}, {"score": {"$gte": 90}}]},
+    "expected": true,
+    "teaching_note": "$or \u7b2c\u4e8c\u4e2a\u6761\u4ef6\u6ee1\u8db3\uff1ascore=95 >= 90\uff0c\u6574\u4f53 True"
+  },
+  {
+    "case_id": "fc13_or_none_match",
+    "metadata": {"topic": "langchain", "level": "phase2", "score": 70},
+    "filter": {"$or": [{"topic": {"$eq": "rag"}}, {"score": {"$gte": 90}}]},
+    "expected": false,
+    "teaching_note": "$or \u5168\u90e8\u4e0d\u6ee1\u8db3\uff1atopic != 'rag' \u4e14 score=70 < 90"
+  },
+  {
+    "case_id": "fc14_missing_field",
+    "metadata": {"level": "phase2"},
+    "filter": {"topic": {"$eq": "rag"}},
+    "expected": false,
+    "teaching_note": "\u7f3a\u5931\u5b57\u6bb5\uff1ametadata \u91cc\u6ca1\u6709 topic \u952e\uff0c\u89c6\u4e3a\u4e0d\u5339\u914d"
+  },
+  {
+    "case_id": "fc15_null_filter",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 80},
+    "filter": null,
+    "expected": true,
+    "teaching_note": "\u7a7a filter\uff08null\uff09\uff1a\u4e0d\u505a\u4efb\u4f55\u8fc7\u6ee4\uff0c\u59cb\u7ec8\u8fd4\u56de True"
+  },
+  {
+    "case_id": "fc16_nested_and_or",
+    "metadata": {"topic": "rag", "level": "phase2", "score": 88},
+    "filter": {
+      "$and": [
+        {"topic": {"$in": ["rag", "vectordb"]}},
+        {"$or": [{"score": {"$gte": 90}}, {"level": {"$eq": "phase2"}}]}
+      ]
+    },
+    "expected": true,
+    "teaching_note": "\u5d4c\u5957 $and + $or\uff1atopic \u5728\u5217\u8868\u4e2d\uff0c\u4e14\uff08score>=90 OR level=phase2\uff09"
+  }
+]

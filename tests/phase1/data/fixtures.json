@@ -1,0 +1,33 @@
+{
+  "task_plan_valid": {
+    "user_goal": "查询时间并整理回复",
+    "intent": "tool",
+    "response_mode": "run_tool",
+    "tool_name": "get_datetime",
+    "ask_back": null,
+    "steps": ["识别实时信息需求", "调用时间工具", "整理成一句回复"],
+    "success_signal": "返回包含当前时间的自然语言答案",
+    "confidence": 0.92
+  },
+  "task_plan_invalid": {
+    "user_goal": "缺少工具名的错误案例",
+    "intent": "tool",
+    "response_mode": "run_tool",
+    "tool_name": null,
+    "ask_back": null,
+    "steps": ["识别任务", "直接执行"],
+    "success_signal": "这条数据应该触发校验失败",
+    "confidence": 0.8
+  },
+  "judge_cases": [
+    {
+      "case_id": "ack",
+      "prompt": "只输出 ACK-42",
+      "must_include": ["ACK-42"],
+      "must_not_include": ["```"],
+      "max_chars": 12,
+      "good_answer": "ACK-42",
+      "bad_answer": "```json\nACK-42\n```"
+    }
+  ]
+}

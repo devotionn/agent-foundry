@@ -1,0 +1,42 @@
+[
+  {
+    "case_id": "ret01_rag_pipeline",
+    "query": "RAG 的标准流程",
+    "expected_top_source": "rag-basics",
+    "acceptable_sources": ["rag-basics"],
+    "is_no_hit": false,
+    "teaching_note": "最基础的 RAG 查询，关键词直接出现在 rag-basics.md 里"
+  },
+  {
+    "case_id": "ret02_lcel_chain",
+    "query": "LCEL 管道表达式三个阶段",
+    "expected_top_source": "langchain-lcel",
+    "acceptable_sources": ["langchain-lcel"],
+    "is_no_hit": false,
+    "teaching_note": "LCEL 和管道是 langchain-lcel.md 特有关键词"
+  },
+  {
+    "case_id": "ret03_langgraph_state",
+    "query": "LangGraph State Node Edge Reducer",
+    "expected_top_source": "langgraph-workflow",
+    "acceptable_sources": ["langgraph-workflow"],
+    "is_no_hit": false,
+    "teaching_note": "State、Node、Edge、Reducer 均在 langgraph-workflow.md 中"
+  },
+  {
+    "case_id": "ret04_chunk_overlap",
+    "query": "分块重叠 chunk_overlap 保护边界",
+    "expected_top_source": "rag-basics",
+    "acceptable_sources": ["rag-basics"],
+    "is_no_hit": false,
+    "teaching_note": "chunk_overlap 和分块相关内容只在 rag-basics.md 里"
+  },
+  {
+    "case_id": "ret05_no_hit",
+    "query": "Kubernetes Pod 调度策略 NodeAffinity",
+    "expected_top_source": "",
+    "acceptable_sources": [],
+    "is_no_hit": true,
+    "teaching_note": "当前知识库没有 Kubernetes 相关内容，所有 chunk 得分应为 0 或非常低"
+  }
+]

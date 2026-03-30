@@ -1,0 +1,92 @@
+{
+  "_comment": "Unit 9 API test cases — used by unit9_shared.validate_api_cases() and Unit9Tests",
+  "_schema": {
+    "id":              "唯一标识，用于测试报告",
+    "method":          "HTTP 方法（GET / POST / DELETE）",
+    "path":            "URL 路径",
+    "body":            "POST 请求 body（可选）",
+    "expected_status": "期望的 HTTP 状态码",
+    "expected_keys":   "响应 JSON 必须包含的顶层 key",
+    "teaching_note":   "这条 case 考察的知识点"
+  },
+  "cases": [
+    {
+      "id": "health_ok",
+      "method": "GET",
+      "path": "/health",
+      "expected_status": 200,
+      "expected_keys": ["status", "model"],
+      "teaching_note": "健康检查端点：验证服务启动正常、model 字段存在"
+    },
+    {
+      "id": "chat_missing_message",
+      "method": "POST",
+      "path": "/chat",
+      "body": {"session_id": "test-422"},
+      "expected_status": 422,
+      "expected_keys": ["detail"],
+      "teaching_note": "Pydantic 校验：缺少 required 字段 message → 422 Unprocessable Entity"
+    },
+    {
+      "id": "chat_missing_session_id",
+      "method": "POST",
+      "path": "/chat",
+      "body": {"message": "hello"},
+      "expected_status": 422,
+      "expected_keys": ["detail"],
+      "teaching_note": "Pydantic 校验：缺少 required 字段 session_id → 422"
+    },
+    {
+      "id": "chat_empty_message",
+      "method": "POST",
+      "path": "/chat",
+      "body": {"session_id": "test-422", "message": ""},
+      "expected_status": 422,
+      "expected_keys": ["detail"],
+      "teaching_note": "Pydantic min_length=1 校验：空字符串 message → 422"
+    },
+    {
+      "id": "chat_empty_session_id",
+      "method": "POST",
+      "path": "/chat",
+      "body": {"session_id": "", "message": "hello"},
+      "expected_status": 422,
+      "expected_keys": ["detail"],
+      "teaching_note": "Pydantic min_length=1 校验：空字符串 session_id → 422"
+    },
+    {
+      "id": "get_session_not_found",
+      "method": "GET",
+      "path": "/sessions/nonexistent-session-xyz",
+      "expected_status": 404,
+      "expected_keys": ["detail"],
+      "teaching_note": "不存在的 session → 404 Not Found，HTTP 语义需遵守"
+    },
+    {
+      "id": "delete_session_not_found",
+      "method": "DELETE",
+      "path": "/sessions/nonexistent-session-xyz",
+      "expected_status": 404,
+      "expected_keys": ["detail"],
+      "teaching_note": "DELETE 不存在的 session 同样返回 404"
+    },
+    {
+      "id": "chat_math_mock",
+      "method": "POST",
+      "path": "/chat",
+      "body": {"session_id": "test-math", "message": "2 的 10 次方是多少？"},
+      "expected_status": 200,
+      "expected_keys": ["session_id", "answer", "used_tools", "trace_id", "has_summary", "recent_message_count"],
+      "teaching_note": "成功的 chat 请求：验证响应 schema 完整、trace_id 存在（mock service）"
+    },
+    {
+      "id": "chat_datetime_mock",
+      "method": "POST",
+      "path": "/chat",
+      "body": {"session_id": "test-dt", "message": "现在几点？"},
+      "expected_status": 200,
+      "expected_keys": ["session_id", "answer", "used_tools", "trace_id", "has_summary", "recent_message_count"],
+      "teaching_note": "时间查询：验证响应 schema（mock service，不触发真实 LLM 调用）"
+    }
+  ]
+}

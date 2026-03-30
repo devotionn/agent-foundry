@@ -1,0 +1,78 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python virtual environments
+.venv/
+venv/
+env/
+**/.venv/
+**/.venv-wsl/
+**/venv/
+**/env/
+
+# Python caches
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+**/.mypy_cache/
+.ruff_cache/
+**/.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Frontend / Node.js
+**/node_modules/
+**/.next/
+**/.turbo/
+**/dist/
+**/build/
+**/coverage/
+**/*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# IDE and local tooling
+.vscode/
+.idea/
+*.swp
+*.swo
+.agent_notes/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+**/logs/
+*.bak
+
+# Runtime data, local databases, and vector indexes
+workspaces/*/storage/
+workspaces/*/apps/api/data/
+**/chroma_db/
+**/faiss_index/
+**/*.sqlite
+**/*.sqlite3
+**/*.db
+**/*.faiss
+
+# One-off local helper scripts not needed in the public repo
+write_local_rag_qa.py
+test_sanitize.py
+workspaces/**/_write_*.py

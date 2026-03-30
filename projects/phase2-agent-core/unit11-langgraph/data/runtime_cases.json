@@ -1,0 +1,42 @@
+[
+  {
+    "case_id": "runtime_01_tool_path",
+    "question": "现在几点了",
+    "expected_route": "tool",
+    "expected_tool": "get_datetime",
+    "expected_answer_contains": "工具路径",
+    "teaching_note": "时间问题 → tool 路由 → tool_answer_node 执行"
+  },
+  {
+    "case_id": "runtime_02_direct_path",
+    "question": "LangGraph 为什么适合复杂工作流",
+    "expected_route": "direct",
+    "expected_tool": "no_tool",
+    "expected_answer_contains": "直接回答路径",
+    "teaching_note": "概念问题 → direct 路由 → direct_answer_node 执行"
+  },
+  {
+    "case_id": "runtime_03_clarify_path",
+    "question": "",
+    "expected_route": "clarify",
+    "expected_tool": "no_tool",
+    "expected_answer_contains": "澄清路径",
+    "teaching_note": "空问题 → clarify 路由 → clarify_node 执行"
+  },
+  {
+    "case_id": "runtime_04_calculator_path",
+    "question": "帮我计算 3 + 5",
+    "expected_route": "tool",
+    "expected_tool": "calculator",
+    "expected_answer_contains": "tool_answer",
+    "teaching_note": "加法运算符触发计算器工具"
+  },
+  {
+    "case_id": "runtime_05_search_query",
+    "question": "查询 LangGraph 的最新版本",
+    "expected_route": "tool",
+    "expected_tool": "no_tool",
+    "expected_answer_contains": "工具路径",
+    "teaching_note": "查询关键词触发 tool 路由，但 select_tool 找不到匹配工具返回 no_tool"
+  }
+]

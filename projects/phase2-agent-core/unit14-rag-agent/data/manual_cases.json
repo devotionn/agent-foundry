@@ -1,0 +1,197 @@
+[
+  {
+    "type": "route",
+    "case_id": "route_tech_rag",
+    "question": "RAG 的检索步骤是什么",
+    "expected_route": "tech",
+    "teaching_note": "RAG 命中 TECH_KEYWORDS"
+  },
+  {
+    "type": "route",
+    "case_id": "route_tech_langgraph",
+    "question": "LangGraph 适合解决什么类型的问题",
+    "expected_route": "tech",
+    "teaching_note": "LangGraph 命中 TECH_KEYWORDS"
+  },
+  {
+    "type": "route",
+    "case_id": "route_tech_vectordb",
+    "question": "向量数据库和检索引擎有什么区别",
+    "expected_route": "tech",
+    "teaching_note": "向量数据库 命中 TECH_KEYWORDS"
+  },
+  {
+    "type": "route",
+    "case_id": "route_tech_embedding",
+    "question": "embedding 模型怎么做文本相似度计算",
+    "expected_route": "tech",
+    "teaching_note": "embedding 命中 TECH_KEYWORDS"
+  },
+  {
+    "type": "route",
+    "case_id": "route_tech_workflow",
+    "question": "用 LangGraph 构建多步工作流有什么优势",
+    "expected_route": "tech",
+    "teaching_note": "LangGraph + 工作流 双命中"
+  },
+  {
+    "type": "route",
+    "case_id": "route_career_interview",
+    "question": "AI 工程师面试应该怎么准备",
+    "expected_route": "career",
+    "teaching_note": "面试 命中 CAREER_KEYWORDS"
+  },
+  {
+    "type": "route",
+    "case_id": "route_career_resume",
+    "question": "简历里的 AI 项目怎么描述",
+    "expected_route": "career",
+    "teaching_note": "简历 命中 CAREER_KEYWORDS"
+  },
+  {
+    "type": "route",
+    "case_id": "route_career_offer",
+    "question": "offer 薪资怎么谈判",
+    "expected_route": "career",
+    "teaching_note": "offer + 薪资 双命中"
+  },
+  {
+    "type": "route",
+    "case_id": "route_direct_weather",
+    "question": "你好，最近天气怎么样",
+    "expected_route": "direct",
+    "teaching_note": "无任何关键词命中"
+  },
+  {
+    "type": "route",
+    "case_id": "route_direct_greeting",
+    "question": "今天心情不错",
+    "expected_route": "direct",
+    "teaching_note": "日常闲聊，无关键词"
+  },
+  {
+    "type": "retry",
+    "case_id": "retry_empty_hits",
+    "question": "向量数据库持久化",
+    "mock_top_score": 0.0,
+    "threshold": 0.1,
+    "expected_retry": true,
+    "teaching_note": "hits 为空（score=0）时必须重试"
+  },
+  {
+    "type": "retry",
+    "case_id": "retry_low_score",
+    "question": "向量数据库持久化",
+    "mock_top_score": 0.05,
+    "threshold": 0.1,
+    "expected_retry": true,
+    "teaching_note": "score < threshold 触发重试"
+  },
+  {
+    "type": "retry",
+    "case_id": "retry_exact_threshold",
+    "question": "向量数据库持久化",
+    "mock_top_score": 0.1,
+    "threshold": 0.1,
+    "expected_retry": false,
+    "teaching_note": "score == threshold 恰好不触发（>= 改成 < 时边界行为）"
+  },
+  {
+    "type": "retry",
+    "case_id": "no_retry_high_score",
+    "question": "向量数据库持久化",
+    "mock_top_score": 0.35,
+    "threshold": 0.1,
+    "expected_retry": false,
+    "teaching_note": "score 远高于 threshold"
+  },
+  {
+    "type": "retry",
+    "case_id": "retry_career_low",
+    "question": "AI 工程师面试准备",
+    "mock_top_score": 0.04,
+    "threshold": 0.1,
+    "expected_retry": true,
+    "teaching_note": "职业类问题同样走质量门控"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_direct",
+    "route": "direct",
+    "mock_top_score": 0.0,
+    "retry_count": 0,
+    "max_retries": 1,
+    "expected_step": "answer",
+    "teaching_note": "direct 路由始终直接回答，不走检索门控"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_retry",
+    "route": "tech",
+    "mock_top_score": 0.03,
+    "retry_count": 0,
+    "max_retries": 1,
+    "expected_step": "retry",
+    "teaching_note": "首次检索质量不达标 → 重写查询"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_fallback",
+    "route": "tech",
+    "mock_top_score": 0.03,
+    "retry_count": 1,
+    "max_retries": 1,
+    "expected_step": "fallback",
+    "teaching_note": "已达最大重试次数 → 降级"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_answer_tech",
+    "route": "tech",
+    "mock_top_score": 0.45,
+    "retry_count": 0,
+    "max_retries": 1,
+    "expected_step": "answer",
+    "teaching_note": "检索质量合格 → 生成有源回答"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_answer_career",
+    "route": "career",
+    "mock_top_score": 0.55,
+    "retry_count": 0,
+    "max_retries": 1,
+    "expected_step": "answer",
+    "teaching_note": "职业路由 + 质量合格 → 生成有源回答"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_retry_career",
+    "route": "career",
+    "mock_top_score": 0.02,
+    "retry_count": 0,
+    "max_retries": 2,
+    "expected_step": "retry",
+    "teaching_note": "职业路由质量差，max_retries=2 允许两次重试"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_fallback_career",
+    "route": "career",
+    "mock_top_score": 0.02,
+    "retry_count": 2,
+    "max_retries": 2,
+    "expected_step": "fallback",
+    "teaching_note": "职业路由耗尽重试次数 → 降级"
+  },
+  {
+    "type": "next_step",
+    "case_id": "next_answer_boundary",
+    "route": "tech",
+    "mock_top_score": 0.1,
+    "retry_count": 0,
+    "max_retries": 1,
+    "expected_step": "answer",
+    "teaching_note": "score 恰好等于阈值 → 质量合格（不触发重试）"
+  }
+]

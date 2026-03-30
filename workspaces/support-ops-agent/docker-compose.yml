@@ -1,0 +1,108 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# One-command startup:  docker compose up --build
+#
+# Service dependency order
+# ────────────────────────
+#   postgres (healthy) → api (runs alembic + uvicorn)
+#   postgres (healthy) → worker (polls jobs table)
+#
+# API runs `alembic upgrade head` on every startup (idempotent).
+# Worker waits for the API to be healthy before starting.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       support_ops
+      POSTGRES_USER:     support_ops
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U support_ops -d support_ops"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # ── API (runs migrations, then uvicorn) ─────────────────
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL:              postgresql+asyncpg://support_ops:${POSTGRES_PASSWORD:-localdev}@postgres:5432/support_ops
+      DASHSCOPE_API_KEY:         ${DASHSCOPE_API_KEY:-test-key-not-real}
+      DASHSCOPE_BASE_URL:        ${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      CHROMA_PERSIST_DIR:        /app/storage/chroma
+      HITL_CONFIDENCE_THRESHOLD: ${HITL_CONFIDENCE_THRESHOLD:-0.75}
+      LOG_LEVEL:                 ${LOG_LEVEL:-INFO}
+      DEBUG:                     ${DEBUG:-false}
+      CORS_ORIGINS:              http://localhost:3000,http://web:3000
+      CREATE_DB_ON_STARTUP:      "false"   # Alembic in entrypoint.sh handles schema
+      NEXT_PUBLIC_API_KEY:       ${NEXT_PUBLIC_API_KEY:-}
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  # ── Worker (polls jobs table, executes AGENT_RUN + INGEST) ──────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    restart: unless-stopped
+    environment:
+      DATABASE_URL:          postgresql+asyncpg://support_ops:${POSTGRES_PASSWORD:-localdev}@postgres:5432/support_ops
+      DASHSCOPE_API_KEY:     ${DASHSCOPE_API_KEY:-test-key-not-real}
+      DASHSCOPE_BASE_URL:    ${DASHSCOPE_BASE_URL:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+      CHROMA_PERSIST_DIR:    /app/storage/chroma
+      LOG_LEVEL:             ${LOG_LEVEL:-INFO}
+      WORKER_POLL_INTERVAL:  ${WORKER_POLL_INTERVAL:-5}
+      WORKER_LEASE_SECONDS:  ${WORKER_LEASE_SECONDS:-120}
+      WORKER_HEARTBEAT_INTERVAL: ${WORKER_HEARTBEAT_INTERVAL:-30}
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+
+  # ── Web (Next.js operator console) ─────────────────────
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NEXT_PUBLIC_API_KEY: ${NEXT_PUBLIC_API_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pg_data:
+  storage:
+

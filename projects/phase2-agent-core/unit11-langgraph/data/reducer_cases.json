@@ -1,0 +1,78 @@
+[
+  {
+    "case_id": "reducer_01_tool_flow",
+    "description": "工具路由的标准 reducer 流程：用户问题 → router → tool_node → agent_node",
+    "initial_state": {
+      "messages": ["用户：帮我把sqrt(256)和今天日期都告诉我"],
+      "route": "",
+      "tool_name": null,
+      "answer": ""
+    },
+    "delta": {
+      "messages": ["工具 calculator 返回：sqrt(256) = 16.0", "工具 get_datetime 返回：2026-03-27"],
+      "tool_name": "calculator,get_datetime"
+    },
+    "expected_messages_count": 3,
+    "expected_tool_name": "calculator,get_datetime",
+    "teaching_note": "工具节点返回 2 条新消息，messages 追加（1 + 2 = 3）；tool_name 覆盖"
+  },
+  {
+    "case_id": "reducer_02_messages_append",
+    "description": "演示 messages 追加策略：多个节点依次写入，历史不丢失",
+    "initial_state": {
+      "messages": ["用户：A", "用户：B"],
+      "route": "direct"
+    },
+    "delta": {
+      "messages": ["Agent：C"]
+    },
+    "expected_messages_count": 3,
+    "expected_route_unchanged": "direct",
+    "teaching_note": "delta 只有 messages；route 未在 delta 中，保持原值 direct"
+  },
+  {
+    "case_id": "reducer_03_field_overwrite",
+    "description": "演示非 messages 字段的覆盖策略",
+    "initial_state": {
+      "messages": ["用户：开始"],
+      "route": "tool",
+      "tool_name": "calculator",
+      "answer": ""
+    },
+    "delta": {
+      "route": "direct",
+      "answer": "这是最终回答"
+    },
+    "expected_messages_count": 1,
+    "expected_route": "direct",
+    "expected_answer": "这是最终回答",
+    "teaching_note": "delta 没有 messages，messages 不变（仍为1条）；route 和 answer 被覆盖"
+  },
+  {
+    "case_id": "reducer_04_empty_delta",
+    "description": "空 delta 不改变任何状态",
+    "initial_state": {
+      "messages": ["用户：测试"],
+      "route": "direct"
+    },
+    "delta": {},
+    "expected_messages_count": 1,
+    "teaching_note": "空 delta → state 完全不变"
+  },
+  {
+    "case_id": "reducer_05_messages_only_delta",
+    "description": "delta 只包含 messages，其他字段不受影响",
+    "initial_state": {
+      "messages": [],
+      "route": "tool",
+      "tool_name": "calculator"
+    },
+    "delta": {
+      "messages": ["第一条消息", "第二条消息"]
+    },
+    "expected_messages_count": 2,
+    "expected_route_unchanged": "tool",
+    "expected_tool_name_unchanged": "calculator",
+    "teaching_note": "只追加消息；route 和 tool_name 保持原值不变"
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "case_id": "runtime_case_01",
+    "topic": "LCEL 管道表达式",
+    "audience": "刚完成 Phase 1 的 Python 开发者",
+    "style": "对比手写版，强调可组合性",
+    "goal": "帮助学习者理解为什么需要 LCEL 而不是继续手写"
+  },
+  {
+    "case_id": "runtime_case_02",
+    "topic": "OutputParser",
+    "audience": "想写可维护 Agent 代码的初学者",
+    "style": "聚焦职责分离，强调四层管线",
+    "goal": "解释 Parser 在链路里做什么、不做什么"
+  },
+  {
+    "case_id": "runtime_case_03",
+    "topic": "RunnableParallel",
+    "audience": "学过 asyncio.gather 的 Python 开发者",
+    "style": "类比 asyncio，但强调声明式的优势",
+    "goal": "帮助学习者把 asyncio.gather 认知迁移到 RunnableParallel"
+  }
+]

@@ -1,0 +1,84 @@
+{
+  "calculator_cases": [
+    {
+      "expression": "2**10",
+      "expected": "1024"
+    },
+    {
+      "expression": "sin(π/6) + cos(π/3)",
+      "expected": "1"
+    },
+    {
+      "expression": "（3+5）×2",
+      "expected": "16"
+    }
+  ],
+  "weather_cases": [
+    {
+      "city": "beijing",
+      "expected_contains": "北京"
+    },
+    {
+      "city": "深圳",
+      "expected_contains": "暂无"
+    },
+    {
+      "city": "上海",
+      "unit": "fahrenheit",
+      "expected_contains": "°F"
+    }
+  ],
+  "tool_arg_cases": [
+    {
+      "raw": "{\"city\": \"北京\"}",
+      "expected": {
+        "city": "北京"
+      }
+    },
+    {
+      "raw": "工具参数如下：{\"expression\": \"2**10\"}",
+      "expected": {
+        "expression": "2**10"
+      }
+    },
+    {
+      "raw": "[1, 2, 3]",
+      "expected": {}
+    },
+    {
+      "raw": "{bad-json",
+      "expected": {}
+    }
+  ],
+  "demo_questions": {
+    "lifecycle": "2的10次方是多少？",
+    "selection": [
+      "现在几点了？",
+      "北京今天天气怎么样？",
+      "sqrt(256) 等于多少？",
+      "Python 是一门很好的编程语言，帮我统计这句话有多少个字符。"
+    ],
+    "parallel": "我要去北京和上海出差，同时帮我查两个城市的天气，还有现在几点了？",
+    "tool_choice": "北京天气怎么样？",
+    "forced_tool_question": "今天过得怎么样？",
+    "error_math": "帮我计算：1 除以 0 等于多少？",
+    "unsupported_city": "深圳今天天气怎么样？"
+  },
+  "agent_demo_questions": [
+    "北京明天适合穿什么？先告诉我现在几点，再查一下北京天气。",
+    "帮我算一下如果上海温度是 15 摄氏度，那换成华氏度是多少。",
+    "简单介绍一下 LangChain，然后把结论保存成一条笔记。",
+    "列出当前已经保存的笔记。"
+  ],
+  "teaching_notes": {
+    "core_goal": "Function Calling 不是让模型自己执行工具，而是让模型输出结构化调用意图，再由你的代码真正执行。",
+    "protocol_rule": "每次 tool_calls 之后，必须先追加 assistant/tool_calls 消息，再追加 role=tool 结果消息。",
+    "tool_choice_rule": "tool_choice 主要用于调试和兜底，不要用它替代正常的工具选择逻辑。",
+    "production_checklist": [
+      "工具 Schema 和 TOOL_MAP 必须一一对应",
+      "工具参数解析失败时不能直接让 Agent 崩掉",
+      "工具结果要转成稳定字符串再写回消息历史",
+      "要设置最大工具轮次，防止死循环"
+    ]
+  }
+}

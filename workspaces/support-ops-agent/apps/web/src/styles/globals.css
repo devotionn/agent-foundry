@@ -1,0 +1,311 @@
+/* Design tokens — CSS custom properties
+   Source: docs/product/design-system.md
+   Usage: var(--token-name) in CSS, hsl(var(--token-name)) in Tailwind
+*/
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Surface hierarchy ── */
+    --bg-base:   220 16% 8%;
+    --surface-0: 220 14% 11%;
+    --surface-1: 220 13% 15%;
+    --surface-2: 220 11% 20%;
+    --surface-3: 220  9% 27%;
+    --surface-hover: 220 11% 24%;
+
+    /* ── Text ── */
+    --text-primary:   220 10% 93%;
+    --text-secondary: 220  8% 66%;
+    --text-muted:     220  6% 46%;
+    --text-disabled:  220  5% 32%;
+
+    /* ── Brand (professional blue) ── */
+    --brand:       215 68% 54%;
+    --brand-hover: 215 68% 62%;
+    --brand-subtle:215 68% 54%;   /* used at /10 /15 /20 opacity */
+
+    /* ── Ticket status colours ── */
+    --status-open:           220 15% 58%;
+    --status-classifying:    210 70% 58%;
+    --status-pending-review: 38  88% 56%;
+    --status-auto-draft:     200 68% 58%;
+    --status-approved:       145 58% 46%;
+    --status-resolved:       145 48% 38%;
+    --status-escalated:      0   68% 56%;
+
+    /* ── Semantic ── */
+    --danger:  0   68% 56%;
+    --warning: 38  88% 56%;
+    --success: 145 58% 46%;
+    --info:    210 68% 58%;
+
+    /* ── Priority ── */
+    --priority-low:    220 12% 52%;
+    --priority-medium: 210 68% 58%;
+    --priority-high:   32  88% 56%;
+    --priority-urgent: 0   68% 56%;
+
+    /* ── Border ── */
+    --border: 220 10% 22%;
+  }
+
+  /* Light mode override (opt-in via .light class) */
+  .light {
+    --bg-base:   220 20% 97%;
+    --surface-0: 0   0%  100%;
+    --surface-1: 220 15% 96%;
+    --surface-2: 220 12% 91%;
+    --surface-3: 220 10% 84%;
+    --surface-hover: 220 12% 93%;
+
+    --text-primary:   220 20% 10%;
+    --text-secondary: 220 12% 34%;
+    --text-muted:     220  8% 54%;
+    --text-disabled:  220  6% 68%;
+
+    --brand:       215 70% 46%;
+    --brand-hover: 215 70% 38%;
+
+    --border: 220 10% 84%;
+  }
+
+  * { border-color: hsl(var(--border)); }
+
+  html { font-size: 14px; }
+
+  body {
+    background-color: hsl(var(--bg-base));
+    color: hsl(var(--text-primary));
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--surface-3)); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--text-disabled)); }
+}
+
+/* ── Core component utilities ───────────────────────────── */
+@layer components {
+
+  /* ── Status badges: use design tokens, not raw Tailwind colors ── */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium leading-none;
+  }
+  .badge-dot::before {
+    content: '';
+    @apply inline-block w-1.5 h-1.5 rounded-full bg-current mr-0.5;
+  }
+  .badge-open           { color: hsl(var(--status-open));           background: hsl(var(--status-open) / 0.12); }
+  .badge-classifying    { color: hsl(var(--status-classifying));    background: hsl(var(--status-classifying) / 0.12); }
+  .badge-pending-review { color: hsl(var(--status-pending-review)); background: hsl(var(--status-pending-review) / 0.15); }
+  .badge-auto-draft     { color: hsl(var(--status-auto-draft));     background: hsl(var(--status-auto-draft) / 0.12); }
+  .badge-approved       { color: hsl(var(--status-approved));       background: hsl(var(--status-approved) / 0.12); }
+  .badge-resolved       { color: hsl(var(--status-resolved));       background: hsl(var(--status-resolved) / 0.10); }
+  .badge-escalated      { color: hsl(var(--status-escalated));      background: hsl(var(--status-escalated) / 0.15); }
+
+  /* ── Priority indicators ── */
+  .priority-low    { color: hsl(var(--priority-low)); }
+  .priority-medium { color: hsl(var(--priority-medium)); }
+  .priority-high   { color: hsl(var(--priority-high)); font-weight: 500; }
+  .priority-urgent { color: hsl(var(--priority-urgent)); font-weight: 600; }
+
+  /* ── Priority left-border on table rows ── */
+  .row-priority-low    { border-left: 2px solid hsl(var(--priority-low) / 0.4); }
+  .row-priority-medium { border-left: 2px solid hsl(var(--priority-medium) / 0.5); }
+  .row-priority-high   { border-left: 2px solid hsl(var(--priority-high) / 0.7); }
+  .row-priority-urgent { border-left: 2px solid hsl(var(--priority-urgent)); }
+
+  /* ── Risk flag badge ── */
+  .badge-risk {
+    color: hsl(var(--danger));
+    background: hsl(var(--danger) / 0.12);
+    border: 1px solid hsl(var(--danger) / 0.25);
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+
+  /* ── Panel card container ── */
+  .panel {
+    background: hsl(var(--surface-0));
+    border: 1px solid hsl(var(--border));
+    @apply rounded-lg;
+  }
+
+  /* ── Section header within a panel ── */
+  .panel-header {
+    border-bottom: 1px solid hsl(var(--border));
+    @apply flex items-center justify-between px-4 py-3;
+  }
+  .panel-header-title {
+    @apply text-sm font-medium;
+    color: hsl(var(--text-primary));
+  }
+
+  /* ── Subsection label ── */
+  .section-label {
+    @apply text-xs font-medium uppercase tracking-widest;
+    color: hsl(var(--text-muted));
+    letter-spacing: 0.07em;
+  }
+
+  /* ── Meta row (label + value inline in sidebar) ── */
+  .meta-row {
+    @apply flex flex-col py-2;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-label {
+    @apply text-xs uppercase tracking-wide mb-0.5;
+    color: hsl(var(--text-muted));
+  }
+  .meta-value {
+    @apply text-sm;
+    color: hsl(var(--text-primary));
+  }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: hsl(var(--brand));
+    color: white;
+    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-primary:hover:not(:disabled) { background: hsl(var(--brand-hover)); }
+
+  .btn-ghost {
+    color: hsl(var(--text-secondary));
+    @apply rounded-md px-3 py-1.5 text-sm transition-colors;
+  }
+  .btn-ghost:hover { background: hsl(var(--surface-hover)); color: hsl(var(--text-primary)); }
+
+  .btn-danger {
+    background: hsl(var(--danger));
+    color: white;
+    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40;
+  }
+  .btn-danger:hover:not(:disabled) { background: hsl(var(--danger) / 0.85); }
+
+  .btn-success {
+    background: hsl(var(--success));
+    color: white;
+    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40;
+  }
+  .btn-success:hover:not(:disabled) { background: hsl(var(--success) / 0.85); }
+
+  .btn-warning {
+    background: hsl(var(--warning));
+    color: hsl(220 20% 8%);
+    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40;
+  }
+  .btn-warning:hover:not(:disabled) { background: hsl(var(--warning) / 0.85); }
+
+  /* ── Input / Textarea ── */
+  .input {
+    background: hsl(var(--surface-1));
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--text-primary));
+    @apply rounded-md px-3 py-1.5 text-sm transition-colors outline-none;
+  }
+  .input::placeholder { color: hsl(var(--text-muted)); }
+  .input:focus { border-color: hsl(var(--brand)); box-shadow: 0 0 0 2px hsl(var(--brand) / 0.15); }
+
+  /* ── Table ── */
+  .data-table { @apply w-full text-sm; }
+  .data-table thead tr {
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .data-table thead th {
+    @apply px-4 py-2.5 text-left font-medium;
+    color: hsl(var(--text-muted));
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .data-table tbody tr {
+    border-bottom: 1px solid hsl(var(--border));
+    transition: background 0.1s;
+  }
+  .data-table tbody tr:last-child { border-bottom: none; }
+  .data-table tbody tr:hover { background: hsl(var(--surface-hover)); }
+  .data-table tbody td { @apply px-4 py-2.5; }
+
+  /* ── Loading skeleton ── */
+  .skeleton {
+    background: hsl(var(--surface-2));
+    @apply rounded animate-pulse;
+  }
+
+  /* ── Empty state visual ── */
+  .empty-state {
+    @apply flex flex-col items-center justify-center gap-3 py-16 text-center;
+  }
+  .empty-state-icon {
+    @apply w-10 h-10 rounded-full flex items-center justify-center;
+    background: hsl(var(--surface-2));
+    color: hsl(var(--text-muted));
+  }
+
+  /* ── Stat metric card ── */
+  .metric-card {
+    background: hsl(var(--surface-0));
+    border: 1px solid hsl(var(--border));
+    @apply rounded-lg p-4;
+  }
+  .metric-card-label {
+    @apply text-xs uppercase tracking-wider font-medium;
+    color: hsl(var(--text-muted));
+  }
+  .metric-card-value {
+    @apply text-2xl font-semibold mt-1;
+    color: hsl(var(--text-primary));
+    font-variant-numeric: tabular-nums;
+  }
+  .metric-card-sub {
+    @apply text-xs mt-1;
+    color: hsl(var(--text-muted));
+  }
+
+  /* ── Tabs ── */
+  .tab-bar {
+    border-bottom: 1px solid hsl(var(--border));
+    @apply flex px-1;
+  }
+  .tab-item {
+    @apply px-4 py-2.5 text-xs font-medium border-b-2 border-transparent transition-colors;
+    color: hsl(var(--text-muted));
+  }
+  .tab-item:hover { color: hsl(var(--text-secondary)); }
+  .tab-item-active {
+    border-bottom-color: hsl(var(--brand));
+    color: hsl(var(--brand));
+  }
+
+  /* ── Timeline ── */
+  .timeline-dot-agent { background: hsl(var(--brand)); }
+  .timeline-dot-audit { background: hsl(var(--warning)); }
+  .timeline-dot-system { background: hsl(var(--surface-3)); }
+
+  /* ── Confidence indicator ── */
+  .confidence-bar-track {
+    height: 4px;
+    background: hsl(var(--surface-2));
+    @apply rounded-full overflow-hidden;
+  }
+  .confidence-bar-fill {
+    height: 100%;
+    @apply rounded-full transition-all;
+  }
+
+  /* ── Category domain badge ── */
+  .badge-billing   { color: hsl(38 88% 56%);  background: hsl(38 88% 56% / 0.12); }
+  .badge-technical { color: hsl(210 68% 58%); background: hsl(210 68% 58% / 0.12); }
+  .badge-account   { color: hsl(270 60% 60%); background: hsl(270 60% 60% / 0.12); }
+  .badge-general   { color: hsl(var(--text-muted)); background: hsl(var(--surface-2)); }
+  .badge-shipping  { color: hsl(145 58% 46%); background: hsl(145 58% 46% / 0.12); }
+}

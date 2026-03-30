@@ -1,0 +1,26 @@
+.env
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# 数据目录（包含 SQLite 和 ChromaDB 数据）
+apps/api/data/
+
+# Next.js
+apps/web/.next/
+apps/web/node_modules/
+apps/web/.env.local
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# 日志
+*.log
+logs/

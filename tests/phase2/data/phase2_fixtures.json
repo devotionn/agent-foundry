@@ -1,0 +1,22 @@
+{
+  "unit10_valid_study_card": {
+    "concept": "LCEL",
+    "why_it_exists": "把链式拼装从手写调用变成可组合管道",
+    "phase1_handwritten_version": "自己先拼 prompt 再调模型再 parse",
+    "langchain_version": "PromptTemplate | ChatModel | OutputParser",
+    "pitfall": "把 bind() 当成 prompt 变量注入"
+  },
+  "unit10_invalid_missing_fields": {
+    "concept": "LCEL",
+    "why_it_exists": "只有两个字段"
+  },
+  "unit10_raw_output_with_markdown_fence": "```json\n{\"concept\":\"LCEL\",\"why_it_exists\":\"可组合管道\",\"phase1_handwritten_version\":\"手写 f-string\",\"langchain_version\":\"pipe 符号\",\"pitfall\":\"混淆 invoke 和 stream\"}\n```",
+  "unit10_raw_output_no_fence": "{\"concept\":\"OutputParser\",\"why_it_exists\":\"解析层责任分离\",\"phase1_handwritten_version\":\"手写 json.loads\",\"langchain_version\":\"JsonOutputParser\",\"pitfall\":\"把语法校验和业务校验混为一谈\"}",
+  "unit10_raw_output_no_json_boundary": "这是我对 LCEL 的学习总结，主要优点是可组合。希望对你有帮助。",
+  "unit10_raw_output_json_syntax_error": "{\"concept\":\"LCEL\", \"why_it_exists\": 缺少引号}",
+  "unit10_mapping_table_row": {
+    "phase1": "f-string 手写 prompt",
+    "framework": "ChatPromptTemplate",
+    "why_matters": "可复用模板，变量名有类型提示，支持 partial 填写"
+  }
+}

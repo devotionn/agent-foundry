@@ -1,0 +1,44 @@
+[
+  {
+    "case_id": "q01_rag_pipeline",
+    "question": "RAG 的标准流程是什么",
+    "expected_source_ids": ["rag-basics"],
+    "is_no_hit": false,
+    "teaching_note": "应命中 rag-basics.md，关键词 RAG、检索、分块 均出现在该文档"
+  },
+  {
+    "case_id": "q02_lcel_benefit",
+    "question": "为什么 LCEL 比手写 prompt 加解析更合适固定链路",
+    "expected_source_ids": ["langchain-lcel"],
+    "is_no_hit": false,
+    "teaching_note": "应命中 langchain-lcel.md，关键词 LCEL、管道、PromptTemplate 均在该文档"
+  },
+  {
+    "case_id": "q03_langgraph_use",
+    "question": "LangGraph 适合解决什么类型的问题",
+    "expected_source_ids": ["langgraph-workflow"],
+    "is_no_hit": false,
+    "teaching_note": "应命中 langgraph-workflow.md，关键词 LangGraph、状态图、分支 均在该文档"
+  },
+  {
+    "case_id": "q04_chunking_tradeoff",
+    "question": "chunk_size 太大和太小分别有什么问题",
+    "expected_source_ids": ["rag-basics"],
+    "is_no_hit": false,
+    "teaching_note": "rag-basics.md 有分块取舍段落，chunk_size / 噪声 / 信息被拆断 关键词"
+  },
+  {
+    "case_id": "q05_grounding",
+    "question": "grounded prompt 为什么不能完全消除幻觉",
+    "expected_source_ids": ["rag-basics"],
+    "is_no_hit": false,
+    "teaching_note": "rag-basics.md 有 Grounding 本质段落，解释 grounding 只能约束生成，不能修复检索"
+  },
+  {
+    "case_id": "q06_no_hit",
+    "question": "Python 异步编程的 async await 语法如何使用",
+    "expected_source_ids": [],
+    "is_no_hit": true,
+    "teaching_note": "当前知识库没有 async/await 相关内容，预期命中得分低或全零，应触发 fallback"
+  }
+]

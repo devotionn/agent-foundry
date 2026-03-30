@@ -1,0 +1,315 @@
+{
+  "markdown_json": "```json\n{\"name\": \"张明\", \"skills\": [\"Python\", \"FastAPI\"]}\n```",
+  "prefixed_markdown_json": "下面是提取结果：\n```json\n{\"name\": \"张明\", \"age\": 28, \"skills\": [\"Python\", \"FastAPI\"]}\n```\n请查收。",
+  "unit2_analysis_history": [
+    {
+      "role": "system",
+      "content": "你是“职路”——一位专注于 AI/技术领域的职业规划顾问。"
+    },
+    {
+      "role": "user",
+      "content": "我现在是后端工程师，工作 4 年，最近想转 AI 应用开发。"
+    },
+    {
+      "role": "assistant",
+      "content": "先确认你的 Python、LLM API、向量数据库和项目作品集分别掌握到什么程度。"
+    },
+    {
+      "role": "user",
+      "content": "Python 没问题，也用过 FastAPI，但 LangChain 和 Agent 相关经验比较少。"
+    },
+    {
+      "role": "assistant",
+      "content": "那你的核心问题更像是转型路径和项目证明材料不足，而不是编程基础欠缺。"
+    },
+    {
+      "role": "user",
+      "content": "对，我想 3 个月内转岗，所以想知道该怎么补项目和面试准备。"
+    }
+  ],
+  "unit2_expected_profile": {
+    "current_role": "后端工程师",
+    "experience_years": 4,
+    "target_role": "AI 应用开发",
+    "main_concern": "希望在 3 个月内完成转岗，并补足项目与面试准备",
+    "skills_mentioned": [
+      "Python",
+      "FastAPI",
+      "LangChain",
+      "Agent"
+    ],
+    "urgency": "高"
+  },
+  "speed_cases": [
+    {
+      "sync": 8.0,
+      "async": 2.0,
+      "expected": 4.0
+    },
+    {
+      "sync": 3.0,
+      "async": 0.0,
+      "expected": 0.0
+    }
+  ],
+  "batch_round_cases": [
+    {
+      "total_tasks": 7,
+      "max_concurrency": 3,
+      "expected": 3
+    },
+    {
+      "total_tasks": 4,
+      "max_concurrency": 4,
+      "expected": 1
+    },
+    {
+      "total_tasks": 0,
+      "max_concurrency": 3,
+      "expected": 0
+    }
+  ],
+  "unit3_batch_status": {
+    "task": "用2个字描述：成长",
+    "ok_result": "持续",
+    "warn_result": "[超时：0.5s 内未响应]",
+    "error_message": "boom"
+  },
+  "unit4_text_case": {
+    "text": "Hello world\nSecond line",
+    "expected": {
+      "chars": 23,
+      "words": 4,
+      "lines": 2
+    }
+  },
+  "unit4_tool_message": {
+    "tool_call_id": "call_demo_123",
+    "content": "1024"
+  },
+  "unit5_convert_case": {
+    "value": 100,
+    "from_unit": "mile",
+    "to_unit": "km",
+    "expected_contains": "160.9344"
+  },
+  "unit5_tool_buffer_case": {
+    "deltas": [
+      {
+        "index": 0,
+        "tool_call_id": "call_001",
+        "name_part": "calculator",
+        "arguments_part": "{\"expression\": "
+      },
+      {
+        "index": 0,
+        "arguments_part": "\"2**10\"}"
+      }
+    ],
+    "expected_name": "calculator"
+  },
+  "unit5_session_messages": [
+    {
+      "role": "system",
+      "content": "sys"
+    },
+    {
+      "role": "user",
+      "content": "2^10 等于多少？"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_001",
+          "type": "function",
+          "function": {
+            "name": "calculator",
+            "arguments": "{\"expression\": \"2**10\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_001",
+      "content": "1024"
+    },
+    {
+      "role": "assistant",
+      "content": "计算结果是 1024。"
+    },
+    {
+      "role": "user",
+      "content": "帮我保存一下。"
+    }
+  ],
+  "unit6_session_state": {
+    "session_id": "test-session-001",
+    "summary": "用户目标：构建 AI 学习仓库，面向零基础读者。技术栈：Python + OpenAI 接口。",
+    "recent_messages": [
+      {
+        "role": "user",
+        "content": "第一阶段先讲 API、Prompt、异步。"
+      },
+      {
+        "role": "assistant",
+        "content": "好的，这三个主题是 LLM 应用的核心基础。"
+      },
+      {
+        "role": "user",
+        "content": "目标读者是转岗人群，时间有限。"
+      },
+      {
+        "role": "assistant",
+        "content": "明白，会优先讲实战操作。"
+      }
+    ],
+    "total_turns": 4,
+    "last_answer": "明白，会优先讲实战操作。"
+  },
+  "unit6_fallback_case": {
+    "existing_summary": "用户目标：学习 AI 开发后转岗。",
+    "old_messages": [
+      {
+        "role": "user",
+        "content": "需要掌握哪些技能？"
+      },
+      {
+        "role": "assistant",
+        "content": "Python、LLM API、向量数据库是必备技能。"
+      }
+    ],
+    "expected_contains": "用户目标"
+  },
+  "unit7_valid_plan": {
+    "user_goal": "query beijing time",
+    "intent": "tool",
+    "response_mode": "run_tool",
+    "tool_name": "get_datetime",
+    "ask_back": null,
+    "steps": [
+      "identify need",
+      "call tool",
+      "format reply"
+    ],
+    "success_signal": "answer contains current time",
+    "confidence": 0.92
+  },
+  "unit7_invalid_plan_no_tool": {
+    "user_goal": "missing tool_name case",
+    "intent": "tool",
+    "response_mode": "run_tool",
+    "tool_name": null,
+    "ask_back": null,
+    "steps": [
+      "identify",
+      "execute"
+    ],
+    "success_signal": "should fail validation",
+    "confidence": 0.8
+  },
+  "unit7_repair_context": {
+    "user_request": "query current time",
+    "error_message": "intent value not in VALID_INTENTS"
+  },
+  "unit8_eval_case": {
+    "case_id": "test_case",
+    "prompt": "output hello world",
+    "must_include": [
+      "hello",
+      "world"
+    ],
+    "must_not_include": [
+      "bye",
+      "BACKTICK"
+    ],
+    "max_chars": 50,
+    "category": "exact_output",
+    "expected_behavior": "outputs hello and world keywords",
+    "teaching_note": "basic must_include test"
+  },
+  "unit8_eval_results": [
+    {
+      "case_id": "case_a",
+      "passed": true,
+      "attempt": 1,
+      "latency_ms": 200.0,
+      "answer": "ok",
+      "reasons": []
+    },
+    {
+      "case_id": "case_b",
+      "passed": true,
+      "attempt": 2,
+      "latency_ms": 450.0,
+      "answer": "ok",
+      "reasons": []
+    },
+    {
+      "case_id": "case_c",
+      "passed": false,
+      "attempt": 1,
+      "latency_ms": 180.0,
+      "answer": "wrong",
+      "reasons": [
+        "missing keyword: hello"
+      ]
+    },
+    {
+      "case_id": "case_d",
+      "passed": false,
+      "attempt": 1,
+      "latency_ms": 220.0,
+      "answer": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "reasons": [
+        "output too long: 60 > 50"
+      ]
+    }
+  ],
+  "unit8_trace_ok_payload": {
+    "request_id": "abc123test",
+    "attempt": 1,
+    "latency_ms": 312.5,
+    "prompt": "test prompt",
+    "answer": "test answer"
+  },
+  "unit8_trace_error_payload": {
+    "request_id": "abc123test",
+    "attempt": 1,
+    "latency_ms": 5001.0,
+    "prompt": "test prompt",
+    "error": "TimeoutError: read timeout"
+  }
+,
+  "unit9_session_state": {
+    "session_id": "test-sess-001",
+    "summary": "用户之前问过 Python 基础问题。",
+    "recent_messages": [
+      {"role": "user",      "content": "你好"},
+      {"role": "assistant", "content": "你好！有什么可以帮你的？"},
+      {"role": "user",      "content": "2+2 等于几"},
+      {"role": "assistant", "content": "答案是 4。"}
+    ],
+    "total_turns": 4,
+    "updated_at": "2025-07-14T10:00:00"
+  },
+  "unit9_chat_result": {
+    "session_id": "test-sess-001",
+    "answer": "2 的 10 次方是 1024。",
+    "used_tools": ["calculator"],
+    "trace_id": "abc123def456",
+    "has_summary": false,
+    "recent_message_count": 2
+  },
+  "unit9_log_record": {
+    "timestamp": "2025-07-14T10:00:00",
+    "trace_id":  "abc123def456",
+    "session_id": "test-sess-001",
+    "user_input": "2 的 10 次方",
+    "answer": "1024",
+    "used_tools": ["calculator"],
+    "latency_ms": 456.78
+  }
+}

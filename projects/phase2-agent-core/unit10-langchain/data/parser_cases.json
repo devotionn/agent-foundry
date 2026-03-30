@@ -1,0 +1,37 @@
+[
+  {
+    "case_id": "study_card_valid",
+    "raw_output": "```json\n{\"concept\":\"LCEL\",\"why_it_exists\":\"把链式拼装从手写调用变成可组合管道\",\"phase1_handwritten_version\":\"自己先拼 prompt 再调模型再 parse\",\"langchain_version\":\"PromptTemplate | ChatModel | OutputParser\",\"pitfall\":\"把 bind() 当成 prompt 变龏注入\"}\n```",
+    "expect_valid": true
+  },
+  {
+    "case_id": "study_card_invalid_missing_fields",
+    "raw_output": "{\"concept\":\"LCEL\",\"why_it_exists\":\"只有两个字段\"}",
+    "expect_valid": false,
+    "failure_reason": "缺少 phase1_handwritten_version, langchain_version, pitfall 字段"
+  },
+  {
+    "case_id": "study_card_markdown_no_fence",
+    "raw_output": "这是我对 LCEL 的学习总结：\n\n{\"concept\":\"LCEL\",\"why_it_exists\":\"可组合管道\",\"phase1_handwritten_version\":\"手写 f-string\",\"langchain_version\":\"pipe 符号\",\"pitfall\":\"混淡 invoke 和 stream\"}",
+    "expect_valid": true,
+    "teaching_note": "没有 Markdown 代码围栏，但 extract_json_object 应该正确定位大括号边界"
+  },
+  {
+    "case_id": "study_card_no_json_boundary",
+    "raw_output": "这是我对 LCEL 的学习总结，主要优点是可组合。希望对你有帮助。",
+    "expect_valid": false,
+    "failure_reason": "原始文本中没有 JSON 对象边界， extract_json_object 应戛出 ValueError"
+  },
+  {
+    "case_id": "study_card_json_syntax_error",
+    "raw_output": "{\"concept\":\"LCEL\", \"why_it_exists\": 缺少引号}",
+    "expect_valid": false,
+    "failure_reason": "JSON 语法错误，parse_json_payload 应戛出 ValueError"
+  },
+  {
+    "case_id": "study_card_extra_fields_valid",
+    "raw_output": "{\"concept\":\"OutputParser\",\"why_it_exists\":\"解析层责任分离\",\"phase1_handwritten_version\":\"手写 json.loads\",\"langchain_version\":\"JsonOutputParser\",\"pitfall\":\"把语法校验和业务校验混为一谈\",\"extra_note\":\"这是额外字段\"}",
+    "expect_valid": true,
+    "teaching_note": "额外字段不应论 validate_study_card 应忽皮额外字段，只校验必填字段是否存在且非空"
+  }
+]

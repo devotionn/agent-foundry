@@ -1,0 +1,48 @@
+{
+  "season_prompts": [
+    "用3个字描述春天",
+    "用3个字描述夏天",
+    "用3个字描述秋天",
+    "用3个字描述冬天"
+  ],
+  "gather_questions": [
+    "Python 的 GIL 是什么？（10字内）",
+    "什么是 REST API？（10字内）",
+    "Git 和 GitHub 的区别？（10字内）"
+  ],
+  "streaming_case": {
+    "system_prompt": "你是一位资深 Python 工程师。",
+    "user_prompt": "用5句话解释：为什么说 Python 的异步编程适合 IO 密集型任务，而不适合 CPU 密集型任务？"
+  },
+  "batch_tasks": [
+    "用2个字描述：自信",
+    "用2个字描述：迷茫",
+    "用2个字描述：希望",
+    "用2个字描述：坚持",
+    "用2个字描述：成长"
+  ],
+  "summary_article": "LangChain 是一个用于构建 LLM 应用的开源框架，提供了链式调用、记忆管理、工具集成等核心能力。它极大简化了 RAG、Agent 等复杂应用的开发流程，被大量开发者用于生产环境。",
+  "summary_styles": [
+    "新闻摘要",
+    "口语化",
+    "极简风（10字）",
+    "技术文档"
+  ],
+  "demo_settings": {
+    "sync_vs_async_concurrency": 4,
+    "main_concurrency": 3,
+    "batch_timeout_seconds": 15.0
+  },
+  "teaching_notes": {
+    "core_goal": "async 的价值不是让 CPU 更快，而是把原本空等网络的时间重叠起来。",
+    "gather_order_rule": "任务完成顺序可能乱，但 gather 返回结果顺序跟你提交任务的顺序一致。",
+    "semaphore_reason": "并发不是越大越好，流控是为了保护 API 配额、稳定性和日志可读性。",
+    "streaming_note": "stream=True 会把一次完整响应拆成多个增量 chunk，适合做打字机效果和实时反馈。",
+    "production_checklist": [
+      "所有外部请求都要有超时控制",
+      "并发数要通过 Semaphore 或配置项限制",
+      "批量任务要允许部分失败，不要一错全崩",
+      "日志里要能看出任务开始、完成和降级状态"
+    ]
+  }
+}

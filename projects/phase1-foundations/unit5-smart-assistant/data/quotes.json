@@ -1,0 +1,369 @@
+{
+  "meta": {
+    "total": 45,
+    "categories": ["programming", "ai", "learning", "success", "philosophy", "persistence"],
+    "description": "星智助手内置名言库 — 45条精选名言，覆盖编程、AI、学习、成功、哲学、坚持六大主题"
+  },
+  "quotes": [
+    {
+      "id": 1,
+      "text": "Programs must be written for people to read, and only incidentally for machines to execute.",
+      "author": "Harold Abelson & Gerald Jay Sussman",
+      "source": "Structure and Interpretation of Computer Programs, 1984",
+      "category": "programming",
+      "translation": "程序是写给人读的，只是恰好能被机器执行。"
+    },
+    {
+      "id": 2,
+      "text": "There are only two hard things in Computer Science: cache invalidation and naming things.",
+      "author": "Phil Karlton",
+      "source": "广为流传的计算机科学格言",
+      "category": "programming",
+      "translation": "计算机科学只有两件难事：缓存失效和命名。"
+    },
+    {
+      "id": 3,
+      "text": "Debugging is twice as hard as writing the code in the first place. Therefore, if you write the code as cleverly as possible, you are, by definition, not smart enough to debug it.",
+      "author": "Brian W. Kernighan",
+      "source": "The Elements of Programming Style, 1974",
+      "category": "programming",
+      "translation": "调试代码的难度是写代码的两倍。所以如果你写代码时尽可能耍聪明，那你按定义来说就没聪明到能调试它。"
+    },
+    {
+      "id": 4,
+      "text": "Any fool can write code that a computer can understand. Good programmers write code that humans can understand.",
+      "author": "Martin Fowler",
+      "source": "Refactoring: Improving the Design of Existing Code, 1999",
+      "category": "programming",
+      "translation": "任何傻瓜都能写出计算机能理解的代码。优秀的程序员才能写出人类能理解的代码。"
+    },
+    {
+      "id": 5,
+      "text": "The best code is no code at all.",
+      "author": "Jeff Atwood",
+      "source": "Coding Horror Blog",
+      "category": "programming",
+      "translation": "最好的代码就是没有代码。"
+    },
+    {
+      "id": 6,
+      "text": "First, solve the problem. Then, write the code.",
+      "author": "John Johnson",
+      "source": "编程格言",
+      "category": "programming",
+      "translation": "首先解决问题，然后再写代码。"
+    },
+    {
+      "id": 7,
+      "text": "Make it work, make it right, make it fast.",
+      "author": "Kent Beck",
+      "source": "极限编程原则",
+      "category": "programming",
+      "translation": "首先让它能运行，然后让它正确，最后让它快速。"
+    },
+    {
+      "id": 8,
+      "text": "Simplicity is the soul of efficiency.",
+      "author": "Austin Freeman",
+      "source": "The Eye of Osiris, 1911",
+      "category": "programming",
+      "translation": "简洁是效率的灵魂。"
+    },
+    {
+      "id": 9,
+      "text": "Artificial intelligence is the new electricity.",
+      "author": "Andrew Ng",
+      "source": "Stanford Graduate School of Business, 2017",
+      "category": "ai",
+      "translation": "人工智能是新的电力。"
+    },
+    {
+      "id": 10,
+      "text": "The question of whether a computer can think is no more interesting than the question of whether a submarine can swim.",
+      "author": "Edsger W. Dijkstra",
+      "source": "The Threats to Computing Science, 1984",
+      "category": "ai",
+      "translation": "问计算机能不能思考，就像问潜水艇能不能游泳一样无聊。"
+    },
+    {
+      "id": 11,
+      "text": "Machine learning is eating software, and AI is eating the world.",
+      "author": "Jensen Huang",
+      "source": "NVIDIA GTC Conference, 2023",
+      "category": "ai",
+      "translation": "机器学习正在吞噬软件，而 AI 正在吞噬整个世界。"
+    },
+    {
+      "id": 12,
+      "text": "The development of full artificial intelligence could spell the end of the human race or be the best thing ever to happen to it.",
+      "author": "Stephen Hawking",
+      "source": "BBC Interview, 2014",
+      "category": "ai",
+      "translation": "完全人工智能的发展可能意味着人类的终结，也可能是人类有史以来最好的事情。"
+    },
+    {
+      "id": 13,
+      "text": "AI doesn't have to be evil to destroy humanity — if AI has a goal and humanity just happens to be in the way, it will destroy humanity as a matter of course.",
+      "author": "Elon Musk",
+      "source": "MIT AeroAstro Centennial Symposium, 2014",
+      "category": "ai",
+      "translation": "AI 不需要邪恶就能毁灭人类——如果 AI 有一个目标，而人类恰好挡在路上，它就会顺手毁灭人类。"
+    },
+    {
+      "id": 14,
+      "text": "The real risk with AI isn't malice but competence.",
+      "author": "Stuart Russell",
+      "source": "Human Compatible: Artificial Intelligence and the Problem of Control, 2019",
+      "category": "ai",
+      "translation": "AI 真正的风险不是恶意，而是能力。"
+    },
+    {
+      "id": 15,
+      "text": "We are at the verge of a new era in software development, where AI becomes a collaborative partner.",
+      "author": "Satya Nadella",
+      "source": "Microsoft Build 2023",
+      "category": "ai",
+      "translation": "我们正处于软件开发新时代的边缘，AI 将成为协作伙伴。"
+    },
+    {
+      "id": 16,
+      "text": "Intelligence is the ability to adapt to change.",
+      "author": "Stephen Hawking",
+      "source": "A Brief History of Time Lectures",
+      "category": "ai",
+      "translation": "智能是适应变化的能力。"
+    },
+    {
+      "id": 17,
+      "text": "An investment in knowledge pays the best interest.",
+      "author": "Benjamin Franklin",
+      "source": "Poor Richard's Almanac",
+      "category": "learning",
+      "translation": "投资知识是回报最高的投资。"
+    },
+    {
+      "id": 18,
+      "text": "The more I read, the more I acquire, the more certain I am that I know nothing.",
+      "author": "Voltaire",
+      "source": "Correspondance, 1764",
+      "category": "learning",
+      "translation": "我读得越多，获得越多，就越确信自己一无所知。"
+    },
+    {
+      "id": 19,
+      "text": "Live as if you were to die tomorrow. Learn as if you were to live forever.",
+      "author": "Mahatma Gandhi",
+      "source": "Gandhi's personal philosophy",
+      "category": "learning",
+      "translation": "像明天就要死去那样活着，像永远活着那样学习。"
+    },
+    {
+      "id": 20,
+      "text": "The beautiful thing about learning is that no one can take it away from you.",
+      "author": "B.B. King",
+      "source": "Personal interviews",
+      "category": "learning",
+      "translation": "学习最美好的地方就是没人能把它从你身上夺走。"
+    },
+    {
+      "id": 21,
+      "text": "Tell me and I forget. Teach me and I remember. Involve me and I learn.",
+      "author": "Benjamin Franklin",
+      "source": "Franklin's educational philosophy",
+      "category": "learning",
+      "translation": "告知我，我会忘记；教导我，我会记住；让我参与，我会学习。"
+    },
+    {
+      "id": 22,
+      "text": "Failure is the mother of success.",
+      "author": "Chinese Proverb",
+      "source": "失败是成功之母",
+      "category": "learning",
+      "translation": "失败是成功之母。"
+    },
+    {
+      "id": 23,
+      "text": "The expert in anything was once a beginner.",
+      "author": "Helen Hayes",
+      "source": "Quoted in multiple sources",
+      "category": "learning",
+      "translation": "任何领域的专家，曾经都是初学者。"
+    },
+    {
+      "id": 24,
+      "text": "The only way to do great work is to love what you do.",
+      "author": "Steve Jobs",
+      "source": "Stanford University Commencement Address, 2005",
+      "category": "success",
+      "translation": "做伟大工作的唯一方法，是热爱你所做的事。"
+    },
+    {
+      "id": 25,
+      "text": "Success is not final; failure is not fatal: it is the courage to continue that counts.",
+      "author": "Winston Churchill",
+      "source": "Widely attributed to Churchill",
+      "category": "success",
+      "translation": "成功不是终点，失败也不是致命的：继续前行的勇气才是最重要的。"
+    },
+    {
+      "id": 26,
+      "text": "It always seems impossible until it's done.",
+      "author": "Nelson Mandela",
+      "source": "Long Walk to Freedom, 1994",
+      "category": "success",
+      "translation": "事情在完成之前，总是看起来不可能。"
+    },
+    {
+      "id": 27,
+      "text": "The secret of getting ahead is getting started.",
+      "author": "Mark Twain",
+      "source": "Attributed to Twain",
+      "category": "success",
+      "translation": "取得进步的秘诀就是开始行动。"
+    },
+    {
+      "id": 28,
+      "text": "You don't have to be great to start, but you have to start to be great.",
+      "author": "Zig Ziglar",
+      "source": "See You at the Top, 1974",
+      "category": "success",
+      "translation": "你不需要伟大才能开始，但你必须开始才能变得伟大。"
+    },
+    {
+      "id": 29,
+      "text": "Opportunities don't happen. You create them.",
+      "author": "Chris Grosser",
+      "source": "Entrepreneurship wisdom",
+      "category": "success",
+      "translation": "机会不是天上掉下来的，是你自己创造的。"
+    },
+    {
+      "id": 30,
+      "text": "Success usually comes to those who are too busy to be looking for it.",
+      "author": "Henry David Thoreau",
+      "source": "Walden, 1854",
+      "category": "success",
+      "translation": "成功通常降临在那些忙于工作、无暇寻找它的人身上。"
+    },
+    {
+      "id": 31,
+      "text": "Don't watch the clock; do what it does. Keep going.",
+      "author": "Sam Levenson",
+      "source": "You Don't Have to Be in Who's Who to Know What's What, 1979",
+      "category": "success",
+      "translation": "别盯着时钟看；照它的做法去做——一直走下去。"
+    },
+    {
+      "id": 32,
+      "text": "The unexamined life is not worth living.",
+      "author": "Socrates",
+      "source": "柏拉图《申辩篇》，公元前399年",
+      "category": "philosophy",
+      "translation": "未经审视的人生不值得过。"
+    },
+    {
+      "id": 33,
+      "text": "To know what you know and what you do not know, that is true knowledge.",
+      "author": "Confucius",
+      "source": "《论语》，公元前500年",
+      "category": "philosophy",
+      "translation": "知之为知之，不知为不知，是知也。"
+    },
+    {
+      "id": 34,
+      "text": "The impediment to action advances action. What stands in the way becomes the way.",
+      "author": "Marcus Aurelius",
+      "source": "Meditations, Book 5, Chapter 20",
+      "category": "philosophy",
+      "translation": "阻碍行动的东西推动着行动。挡在路上的，就成了路本身。"
+    },
+    {
+      "id": 35,
+      "text": "We suffer more in imagination than in reality.",
+      "author": "Seneca",
+      "source": "Letters from a Stoic, Letter 13",
+      "category": "philosophy",
+      "translation": "我们在想象中的痛苦，远多于在现实中的痛苦。"
+    },
+    {
+      "id": 36,
+      "text": "The mind is everything. What you think you become.",
+      "author": "Buddha",
+      "source": "Buddhist teachings",
+      "category": "philosophy",
+      "translation": "心即一切。你所思，即你所成。"
+    },
+    {
+      "id": 37,
+      "text": "He who has a why to live for can bear almost any how.",
+      "author": "Friedrich Nietzsche",
+      "source": "Twilight of the Idols, 1889",
+      "category": "philosophy",
+      "translation": "一个知道自己为何而活的人，可以忍受几乎任何一种活法。"
+    },
+    {
+      "id": 38,
+      "text": "If you know the enemy and know yourself, you need not fear the result of a hundred battles.",
+      "author": "Sun Tzu",
+      "source": "《孙子兵法》，公元前500年",
+      "category": "philosophy",
+      "translation": "知己知彼，百战不殆。"
+    },
+    {
+      "id": 39,
+      "text": "It does not matter how slowly you go as long as you do not stop.",
+      "author": "Confucius",
+      "source": "《论语》",
+      "category": "persistence",
+      "translation": "走得再慢都无所谓，只要不停下来。"
+    },
+    {
+      "id": 40,
+      "text": "Fall seven times, stand up eight.",
+      "author": "Japanese Proverb",
+      "source": "七転び八起き — 日本谚语",
+      "category": "persistence",
+      "translation": "跌倒七次，第八次站起来。"
+    },
+    {
+      "id": 41,
+      "text": "Our greatest glory is not in never failing, but in rising every time we fail.",
+      "author": "Confucius",
+      "source": "Attributed to Confucius",
+      "category": "persistence",
+      "translation": "我们最大的荣耀不在于从不跌倒，而在于每次跌倒后都能爬起来。"
+    },
+    {
+      "id": 42,
+      "text": "Nothing in the world can take the place of persistence. Talent will not; nothing is more common than unsuccessful men with talent. Genius will not; unrewarded genius is almost a proverb.",
+      "author": "Calvin Coolidge",
+      "source": "American Presidents quotations",
+      "category": "persistence",
+      "translation": "世界上没有什么可以取代坚持。天赋不行——才华横溢却一事无成的人比比皆是。天才也不行——怀才不遇几乎已成谚语。"
+    },
+    {
+      "id": 43,
+      "text": "Energy and persistence conquer all things.",
+      "author": "Benjamin Franklin",
+      "source": "Poor Richard's Almanac",
+      "category": "persistence",
+      "translation": "活力与坚持可以征服一切。"
+    },
+    {
+      "id": 44,
+      "text": "A river cuts through rock not because of its power, but because of its persistence.",
+      "author": "James N. Watkins",
+      "source": "A Time to Write, 1981",
+      "category": "persistence",
+      "translation": "河流穿过岩石，靠的不是力量，而是坚持。"
+    },
+    {
+      "id": 45,
+      "text": "The road is long; the journey has just begun. Press on.",
+      "author": "Chinese Proverb Adaptation",
+      "source": "路漫漫其修远兮，吾将上下而求索 — 屈原《离骚》",
+      "category": "persistence",
+      "translation": "路漫漫其修远兮，吾将上下而求索。"
+    }
+  ]
+}
