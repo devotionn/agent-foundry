@@ -119,6 +119,8 @@ class ReviewService:
             action=action,
             final_reply=explicit_reply,
             reject_reason=payload.get("reject_reason"),
+            resume_from=payload.get("resume_from"),
+            operator_hint=payload.get("operator_hint"),
             escalate_to=payload.get("escalate_to"),
             escalate_reason=payload.get("escalate_reason"),
             reviewed_at=now,
@@ -133,8 +135,19 @@ class ReviewService:
             ticket.escalation_reason = payload.get("escalate_reason")
             ticket.escalated_to = payload.get("escalate_to")
         elif action == "reject":
-            # Reject → back to PENDING_REVIEW so operator can re-review or re-trigger agent
+            # Reject → back to PENDING_REVIEW so operator can re-trigger agent
             ticket.status = "PENDING_REVIEW"
+            # Persist reject_context so the next pipeline run can do a partial resume.
+            # Use operator-supplied resume_from directly; default to 'draft_response'.
+            import json as _json
+            reject_reason: str = payload.get("reject_reason") or ""
+            resume_from: str = payload.get("resume_from") or "draft_response"
+            operator_hint: str = payload.get("operator_hint") or ""
+            ticket.reject_context_json = _json.dumps({
+                "reject_reason":  reject_reason,
+                "resume_from":    resume_from,
+                "operator_hint":  operator_hint,
+            })
         ticket.version = supplied_version + 1
 
         await self._db.flush()
@@ -180,7 +193,9 @@ class ReviewService:
             "operator_edited": operator_edited,
         }
         if action == "reject":
-            audit_detail["reject_reason"] = payload.get("reject_reason")
+            audit_detail["reject_reason"]  = payload.get("reject_reason")
+            audit_detail["resume_from"]    = payload.get("resume_from") or "draft_response"
+            audit_detail["operator_hint"]  = payload.get("operator_hint") or ""
         if action == "escalate":
             audit_detail["escalate_to"] = payload.get("escalate_to")
             audit_detail["escalate_reason"] = payload.get("escalate_reason")

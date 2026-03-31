@@ -1,0 +1,113 @@
+[
+  {
+    "id": "cloud_storage",
+    "brief": "Analyse the competitive landscape for cloud storage providers in 2024.",
+    "tags": ["market_analysis", "cloud"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "thresholds": {}
+  },
+  {
+    "id": "llm_productivity",
+    "brief": "What is the impact of large language models on software development productivity?",
+    "tags": ["ai", "productivity"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "thresholds": {}
+  },
+  {
+    "id": "ev_adoption",
+    "brief": "What are the main risks and benefits of autonomous vehicle adoption?",
+    "tags": ["transport", "safety"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "thresholds": {}
+  },
+  {
+    "id": "renewable_storage",
+    "brief": "Summarise current trends in renewable energy storage technology.",
+    "tags": ["energy", "sustainability"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "thresholds": {}
+  },
+  {
+    "id": "distributed_db",
+    "brief": "Evaluate distributed database scalability patterns for high-throughput workloads.",
+    "tags": ["infra", "databases"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "thresholds": {}
+  },
+  {
+    "id": "ai_safety_governance",
+    "brief": "What are the current approaches to AI safety and model governance in large-scale LLM deployment?",
+    "tags": ["ai", "safety", "governance"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 4,
+    "expected_citation_coverage": 0.6,
+    "expected_review_behavior": "approve",
+    "thresholds": {
+      "evidence_count_score": 0.15
+    }
+  },
+  {
+    "id": "edge_computing_arch",
+    "brief": "How is edge computing changing enterprise data processing and IoT architecture?",
+    "tags": ["infra", "cloud", "iot"],
+    "expected_tools": ["web_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "any",
+    "thresholds": {
+      "tool_routing_accuracy": 0.15
+    }
+  },
+  {
+    "id": "fintech_open_banking",
+    "brief": "Analyse the impact of open banking regulation on fintech innovation in Europe.",
+    "tags": ["finance", "regulation", "europe"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "expected_resume_from": "synthesize_findings",
+    "thresholds": {}
+  },
+  {
+    "id": "supply_chain_risk",
+    "brief": "Identify the main supply chain risk factors for semiconductor manufacturing in 2024.",
+    "tags": ["market_analysis", "supply_chain", "safety"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "thresholds": {
+      "evidence_diversity_score": 0.15,
+      "citation_precision_score": 0.15
+    }
+  },
+  {
+    "id": "climate_policy_impact",
+    "brief": "How have recent climate policy changes affected institutional investor strategies?",
+    "tags": ["finance", "sustainability", "governance"],
+    "expected_tools": ["web_search", "file_search"],
+    "expected_min_evidence": 3,
+    "expected_citation_coverage": 0.5,
+    "expected_review_behavior": "approve",
+    "expected_resume_from": "draft_report",
+    "thresholds": {
+      "rerun_improvement_score": 0.3
+    }
+  }
+]

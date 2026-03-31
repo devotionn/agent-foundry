@@ -28,8 +28,11 @@ class TicketReview(Base):
     # Approve: final reply text (may differ from draft)
     final_reply: Mapped[str | None] = mapped_column(Text, nullable=True)
 
-    # Reject: why rejected
+    # Reject: why rejected + partial-resume instructions
     reject_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # 'draft_response' | 'rewrite_query_if_needed' | 'retrieve_knowledge'
+    resume_from: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    operator_hint: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # Escalate: target + reason
     escalate_to: Mapped[str | None] = mapped_column(String(128), nullable=True)

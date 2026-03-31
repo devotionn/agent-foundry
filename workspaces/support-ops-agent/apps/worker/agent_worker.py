@@ -52,6 +52,68 @@ async def run_agent(
                 await db.flush()
 
             # --- Build initial state ---
+            # Load reject_context if operator previously rejected this ticket,
+            # then clear it so subsequent runs start fresh.
+            reject_context: dict | None = None
+            graded_chunks_init: list = []
+
+            from repositories.ticket_repo import TicketRepository as _TR
+            ticket_pre = await _TR(db).get(ticket_id)
+            if ticket_pre and ticket_pre.reject_context_json:
+                try:
+                    reject_context = json.loads(ticket_pre.reject_context_json)
+                    ticket_pre.reject_context_json = None  # consume once
+                    await db.flush()
+                    log.info(
+                        "reject_context loaded ticket=%s resume_from=%s hint=%r",
+                        ticket_id,
+                        reject_context.get("resume_from"),
+                        (reject_context.get("operator_hint") or "")[:60],
+                    )
+                except Exception:
+                    pass
+
+            # For draft_response resume: restore graded evidence from previous draft.
+            # The pipeline will skip retrieve_knowledge/grade_retrieval and go straight
+            # to draft_response, producing an observably different execution trace.
+            if reject_context and reject_context.get("resume_from") == "draft_response":
+                from models.draft import TicketDraft
+                from sqlalchemy import select as _select
+                draft_row = (await db.execute(
+                    _select(TicketDraft)
+                    .where(TicketDraft.ticket_id == ticket_id)
+                    .order_by(TicketDraft.created_at.desc())
+                    .limit(1)
+                )).scalar_one_or_none()
+                if draft_row and draft_row.citations:
+                    try:
+                        from agent.state import GradedChunk
+                        citations = json.loads(draft_row.citations)
+                        graded_chunks_init = [
+                            GradedChunk(
+                                chunk_id=c.get("chunk_id", f"restored-{i}"),
+                                content=c.get("excerpt", ""),
+                                source=c.get("source", ""),
+                                similarity=float(c.get("relevance_score", 0.5)),
+                                relevance_score=float(c.get("relevance_score", 0.5)),
+                                relevance_reason="restored from previous graded citations",
+                                citation_label=c.get("citation_label", str(i + 1)),
+                                excerpt=c.get("excerpt", ""),
+                                rerank_score=float(c.get("rerank_score", 0.0)),
+                                rrf_score=float(c.get("rrf_score", 0.0)),
+                                vector_rank=int(c.get("vector_rank", -1)),
+                                keyword_rank=int(c.get("keyword_rank", -1)),
+                            )
+                            for i, c in enumerate(citations)
+                        ]
+                        log.info(
+                            "Restored %d graded chunks for draft-only resume ticket=%s",
+                            len(graded_chunks_init), ticket_id,
+                        )
+                    except Exception as _e:
+                        log.warning("Failed to restore graded chunks: %s", _e)
+                        graded_chunks_init = []
+
             initial_state = build_initial_state(
                 ticket_id=ticket_id,
                 run_id=run_id,
@@ -59,6 +121,8 @@ async def run_agent(
                 body=body,
                 customer_email=customer_email,
                 source_channel=source_channel,
+                reject_context=reject_context,
+                graded_chunks_init=graded_chunks_init or None,
             )
 
             # --- Execute pipeline ---
@@ -99,12 +163,17 @@ async def run_agent(
                     sequence_order=sl.sequence_order,
                     input_summary=json.dumps(sl.input_summary),
                     output_summary=json.dumps(sl.output_summary),
+                    full_prompt=getattr(sl, "full_prompt", None),
                     duration_ms=sl.duration_ms,
                     started_at=sl.started_at,
                     llm_model=sl.llm_model,
                     prompt_tokens=sl.prompt_tokens,
                     completion_tokens=sl.completion_tokens,
                     error=sl.error,
+                    prompt_version=sl.prompt_version or None,
+                    temperature=sl.temperature,
+                    max_tokens=sl.max_tokens,
+                    error_type=sl.error_type,
                 ))
             await db.flush()
 

@@ -46,6 +46,10 @@ class Ticket(Base):
     escalation_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     escalated_to: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
+    # ── Reject context (set on reject; consumed on next run) ──────────────────
+    # Stored as JSON: {reject_reason, resume_from, operator_hint}
+    reject_context_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+
     # ── Timestamps ────────────────────────────────────────
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_now, onupdate=_now)

@@ -127,25 +127,16 @@ def _chunk_text(text: str, chunk_size: int = CHUNK_SIZE, overlap: int = CHUNK_OV
 
 async def _get_embeddings(texts: list[str]) -> list[list[float]] | None:
     """Batch-embed texts via DashScope. Returns None if unavailable."""
-    try:
-        from config import get_settings as _gs
-        api_key = _gs().dashscope_api_key
-    except Exception:
-        import os
-        api_key = os.getenv("DASHSCOPE_API_KEY", "")
+    from config import get_settings
+    s = get_settings()
+    api_key = s.dashscope_api_key
     if not api_key or api_key.startswith("test"):
         return None
 
     try:
         import httpx
-        try:
-            from config import get_settings
-            settings = get_settings()
-            model = settings.embedding_model
-            base_url = settings.dashscope_base_url
-        except Exception:
-            model = "text-embedding-v1"
-            base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+        model = s.embedding_model
+        base_url = s.dashscope_base_url
 
         # DashScope has a batch limit — process in groups of 25
         all_embeddings: list[list[float]] = []

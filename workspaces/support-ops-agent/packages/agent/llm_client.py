@@ -54,7 +54,12 @@ class LLMCallMeta:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     duration_ms: int = 0
+    temperature: float = 0.1
+    max_tokens: int = 512
     error: str | None = None
+    # Structured error classification — one of:
+    # "api_key" | "http" | "json_parse" | "schema_violation" | "exception" | "settings"
+    error_type: str | None = None
     prompt_version: str = ""
 
 
@@ -65,15 +70,23 @@ async def llm_call(
     prompt_version: str = "",
     max_tokens: int = 512,
     temperature: float = 0.1,
+    parse_json: bool = True,
 ) -> tuple[dict[str, Any] | None, LLMCallMeta]:
     """Call DashScope and return (parsed_json | None, meta).
+
+    When parse_json=False, returns ({"content": raw_text}, meta) on success
+    so callers can access prose completions without JSON extraction.
 
     Returns (None, meta_with_error) if:
     - API key is absent or starts with 'test' (test environment).
     - The HTTP call fails.
-    - The response cannot be parsed as JSON.
+    - The response cannot be parsed as JSON (when parse_json=True).
     """
-    meta = LLMCallMeta(prompt_version=prompt_version)
+    meta = LLMCallMeta(
+        prompt_version=prompt_version,
+        temperature=temperature,
+        max_tokens=max_tokens,
+    )
     start = time.monotonic()
 
     # --- Settings -----------------------------------------------------------
@@ -86,6 +99,7 @@ async def llm_call(
         base_url = settings.dashscope_base_url
     except Exception as exc:
         meta.error = f"settings_error: {exc}"
+        meta.error_type = "settings"
         meta.duration_ms = int((time.monotonic() - start) * 1000)
         return None, meta
 
@@ -94,6 +108,7 @@ async def llm_call(
     # --- Test / missing key guard -------------------------------------------
     if not api_key or api_key.startswith("test"):
         meta.error = "api_key_absent_or_test"
+        meta.error_type = "api_key"
         meta.duration_ms = int((time.monotonic() - start) * 1000)
         return None, meta
 
@@ -120,6 +135,7 @@ async def llm_call(
 
         if resp.status_code != 200:
             meta.error = f"http_{resp.status_code}: {resp.text[:200]}"
+            meta.error_type = "http"
             log.warning("llm_call[%s] HTTP %s: %s", tag, resp.status_code, resp.text[:200])
             return None, meta
 
@@ -129,9 +145,19 @@ async def llm_call(
         meta.completion_tokens = usage.get("completion_tokens", 0)
 
         raw_text = data["choices"][0]["message"]["content"]
+
+        if not parse_json:
+            content = raw_text.strip()
+            if not content:
+                meta.error = "empty_response"
+                meta.error_type = "json_parse"
+                return None, meta
+            return {"content": content}, meta
+
         parsed = _extract_json(raw_text)
         if parsed is None:
             meta.error = f"json_parse_failed: {raw_text[:200]}"
+            meta.error_type = "json_parse"
             log.warning("llm_call[%s] could not parse JSON from: %s", tag, raw_text[:200])
             return None, meta
 
@@ -140,5 +166,6 @@ async def llm_call(
     except Exception as exc:
         meta.duration_ms = int((time.monotonic() - start) * 1000)
         meta.error = f"exception: {exc}"
+        meta.error_type = "exception"
         log.warning("llm_call[%s] failed: %s", tag, exc)
         return None, meta

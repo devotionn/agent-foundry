@@ -83,6 +83,7 @@ def _make_step_log(
     input_summary: dict,
     output_summary: dict,
     meta: LLMCallMeta | None = None,
+    full_prompt: str | None = None,
 ) -> StepLog:
     duration_ms = int((datetime.now(timezone.utc) - started_at).total_seconds() * 1000)
     return StepLog(
@@ -96,7 +97,62 @@ def _make_step_log(
         prompt_tokens=meta.prompt_tokens if meta else None,
         completion_tokens=meta.completion_tokens if meta else None,
         error=meta.error if meta else None,
+        prompt_version=meta.prompt_version if meta else "",
+        temperature=meta.temperature if meta else None,
+        max_tokens=meta.max_tokens if meta else None,
+        error_type=meta.error_type if meta else None,
+        full_prompt=full_prompt,
     )
+
+
+def _capture_full_prompt(system: str, user: str) -> str | None:
+    """Return sanitized system+user prompt if store_full_prompt is enabled; else None."""
+    try:
+        from config import get_settings
+        if not get_settings().store_full_prompt:
+            return None
+        from agent.sanitize import sanitize_for_storage
+        return sanitize_for_storage(f"[SYSTEM]\n{system}\n\n[USER]\n{user}")
+    except Exception:
+        return None
+
+
+def _extract_excerpt(content: str, query_words: set[str], max_len: int = 300) -> str:
+    """Return the best matching span of *content* containing query terms.
+
+    Finds the earliest position where a query word occurs, then returns
+    a window of up to *max_len* chars centred on that match.
+    Falls back to the first *max_len* chars if no query term found.
+    """
+    if not content:
+        return ""
+    content_lower = content.lower()
+    best_pos = len(content)
+    for word in query_words:
+        p = content_lower.find(word)
+        if 0 <= p < best_pos:
+            best_pos = p
+    if best_pos == len(content):
+        return content[:max_len]
+    half = max_len // 2
+    start = max(0, best_pos - half // 2)
+    return content[start: start + max_len]
+
+
+def _validate_schema(result: dict, required_keys: set[str], tag: str, meta: LLMCallMeta) -> dict | None:
+    """Validate that result contains all required_keys.
+
+    On violation: sets meta.error and meta.error_type, returns None so callers
+    fall through to their deterministic fallback path.
+    """
+    missing = required_keys - result.keys()
+    if missing:
+        msg = f"schema_violation: missing keys {sorted(missing)}"
+        log.warning("llm[%s] %s", tag, msg)
+        meta.error = msg
+        meta.error_type = "schema_violation"
+        return None
+    return result
 
 
 # ── Sequence numbers (written into StepLog.sequence_order) ────────────────────
@@ -181,14 +237,25 @@ async def normalize_ticket(state: TicketState) -> dict:
     subject = state["subject"].strip()
     body    = state["body"].strip()
 
+    user_content = NORMALIZE_USER.format(subject=subject[:500], body=body[:1500])
     result, meta = await llm_call(
         system=NORMALIZE_SYSTEM,
-        user=NORMALIZE_USER.format(subject=subject[:500], body=body[:1500]),
+        user=user_content,
         tag="normalize",
         prompt_version=NORMALIZE_PROMPT_VERSION,
         max_tokens=512,
         temperature=0.1,
     )
+
+    if result is not None:
+        result = _validate_schema(
+            result,
+            {"normalized_subject", "normalized_body", "intent_summary", "detected_language"},
+            "normalize",
+            meta,
+        )
+
+    full_prompt = _capture_full_prompt(NORMALIZE_SYSTEM, user_content)
 
     if result is not None:
         norm_subject = str(result.get("normalized_subject") or subject)[:200]
@@ -212,6 +279,7 @@ async def normalize_ticket(state: TicketState) -> dict:
         {"subject_len": len(subject), "body_len": len(body)},
         {"lang": lang, "skipped": skipped, "prompt_version": NORMALIZE_PROMPT_VERSION},
         meta,
+        full_prompt,
     )
     return {
         "normalized_subject":      norm_subject,
@@ -231,14 +299,25 @@ async def classify_ticket(state: TicketState) -> dict:
     subject  = state.get("normalized_subject") or state["subject"]
     body_txt = state.get("normalized_body")    or state["body"]
 
+    user_content = CLASSIFY_USER.format(subject=subject[:300], body=body_txt[:1200])
     result, meta = await llm_call(
         system=CLASSIFY_SYSTEM,
-        user=CLASSIFY_USER.format(subject=subject[:300], body=body_txt[:1200]),
+        user=user_content,
         tag="classify",
         prompt_version=CLASSIFY_PROMPT_VERSION,
         max_tokens=256,
         temperature=0.1,
     )
+
+    if result is not None:
+        result = _validate_schema(
+            result,
+            {"category", "sub_category", "confidence", "reasoning"},
+            "classify",
+            meta,
+        )
+
+    full_prompt = _capture_full_prompt(CLASSIFY_SYSTEM, user_content)
 
     if result is not None:
         cat = str(result.get("category", "general"))
@@ -260,6 +339,7 @@ async def classify_ticket(state: TicketState) -> dict:
         {"category": cat, "confidence": conf, "prompt_version": CLASSIFY_PROMPT_VERSION,
          "llm_used": result is not None},
         meta,
+        full_prompt,
     )
     return {
         "category":                   cat,
@@ -280,14 +360,20 @@ async def score_priority(state: TicketState) -> dict:
     body_txt = state.get("normalized_body")    or state["body"]
     category = state.get("category", "general")
 
+    user_content = PRIORITY_USER.format(category=category, subject=subject[:300], body=body_txt[:800])
     result, meta = await llm_call(
         system=PRIORITY_SYSTEM,
-        user=PRIORITY_USER.format(category=category, subject=subject[:300], body=body_txt[:800]),
+        user=user_content,
         tag="priority",
         prompt_version=PRIORITY_PROMPT_VERSION,
         max_tokens=128,
         temperature=0.1,
     )
+
+    if result is not None:
+        result = _validate_schema(result, {"priority", "urgency_reason"}, "priority", meta)
+
+    full_prompt = _capture_full_prompt(PRIORITY_SYSTEM, user_content)
 
     if result is not None:
         prio = str(result.get("priority", "LOW")).upper()
@@ -313,6 +399,7 @@ async def score_priority(state: TicketState) -> dict:
         {"priority": prio, "method": method, "prompt_version": PRIORITY_PROMPT_VERSION,
          "llm_used": result is not None},
         meta,
+        full_prompt,
     )
     return {
         "priority":                prio,
@@ -337,15 +424,21 @@ async def score_risk(state: TicketState) -> dict:
         "FRAUD_SUSPICION", "SENSITIVE_DATA", "ACCOUNT_COMPROMISE", "REPEATED_CONTACT",
     })
 
+    user_content = RISK_USER.format(category=category, priority=priority,
+                                    subject=subject[:300], body=body_txt[:800])
     result, meta = await llm_call(
         system=RISK_SYSTEM,
-        user=RISK_USER.format(category=category, priority=priority,
-                              subject=subject[:300], body=body_txt[:800]),
+        user=user_content,
         tag="risk",
         prompt_version=RISK_PROMPT_VERSION,
         max_tokens=256,
         temperature=0.0,
     )
+
+    if result is not None:
+        result = _validate_schema(result, {"risk_flags", "risk_level", "requires_human"}, "risk", meta)
+
+    full_prompt = _capture_full_prompt(RISK_SYSTEM, user_content)
 
     if result is not None:
         raw_flags = result.get("risk_flags") or []
@@ -380,6 +473,7 @@ async def score_risk(state: TicketState) -> dict:
         {"risk_level": rl, "flags": flags, "prompt_version": RISK_PROMPT_VERSION,
          "llm_used": result is not None},
         meta,
+        full_prompt,
     )
     return {
         "risk_flags":              flags,
@@ -449,13 +543,13 @@ async def route_knowledge_domain(state: TicketState) -> dict:
 
 
 async def retrieve_knowledge(state: TicketState) -> dict:
-    """Embed query + ChromaDB search.
+    """Hybrid KB search (vector + keyword + rerank).
 
     First pass: uses *_build_retrieval_query* (intent + category expansion).
     Retry pass: uses *rewritten_query* produced by *rewrite_query_if_needed*.
 
-    Appends query to *retrieval_queries* (list reducer) so the trace captures
-    every attempt.  Never blocks the pipeline — returns [] on any error.
+    Emits a retrieval_trace record per pass so the full hybrid search
+    provenance is queryable.  Never blocks the pipeline — returns [] on error.
     """
     started = datetime.now(timezone.utc)
     is_rewrite = bool(state.get("rewritten_query")) and (state.get("rewrite_count") or 0) > 0
@@ -473,6 +567,7 @@ async def retrieve_knowledge(state: TicketState) -> dict:
     except Exception:
         n = 6
 
+    chunks = []
     try:
         from retrieval.search import search_kb
         chunks = await search_kb(query=query, n_results=n, metadata_filter=metadata_filter)
@@ -484,17 +579,39 @@ async def retrieve_knowledge(state: TicketState) -> dict:
         )
     except Exception as exc:
         log.warning("retrieve_knowledge failed: %s", exc)
-        chunks = []
+
+    # Build per-pass trace record for full hybrid search provenance
+    trace_record: dict = {
+        "pass": "rewrite" if is_rewrite else "first",
+        "query": query,
+        "domain": state.get("knowledge_domain"),
+        "n_requested": n,
+        "n_returned": len(chunks),
+        "top_chunks": [
+            {
+                "chunk_id": c.id,
+                "source": c.source,
+                "similarity": round(c.similarity, 4),
+                "rrf_score": round(getattr(c, "rrf_score", 0.0), 4),
+                "rerank_score": round(getattr(c, "rerank_score", 0.0), 4),
+                "vector_rank": getattr(c, "vector_rank", -1),
+                "keyword_rank": getattr(c, "keyword_rank", -1),
+                "excerpt": c.content[:150],
+            }
+            for c in chunks[:5]
+        ],
+    }
 
     sl = _make_step_log(
         "retrieve_knowledge", SEQ["retrieve_knowledge"], started,
         {"query": query[:120], "is_rewrite": is_rewrite, "domain": state.get("knowledge_domain")},
-        {"chunks_returned": len(chunks)},
+        {"chunks_returned": len(chunks), "top_rerank": trace_record["top_chunks"][:2]},
     )
     return {
         "retrieved_chunks": chunks,
         "retrieval_query": query,
         "retrieval_queries": [query],
+        "retrieval_trace": [trace_record],
         "step_logs": [sl],
     }
 
@@ -592,7 +709,22 @@ async def grade_retrieval(state: TicketState) -> dict:
     for i, chunk in enumerate(deduped):
         overlap = _idf_overlap(chunk.content)
         pos_bonus = _position_bonus(chunk.content)
-        base = 0.65 * chunk.similarity + 0.35 * overlap
+
+        # Hybrid scoring: rerank_score (when available) replaces heuristic similarity
+        chunk_rerank = getattr(chunk, "rerank_score", None)
+        chunk_rrf    = getattr(chunk, "rrf_score", None)
+        if chunk_rerank is not None and chunk_rerank > 0.0:
+            # Trust the LLM reranker; blend with overlap for local relevance
+            base = 0.70 * chunk_rerank + 0.30 * overlap
+            reason_parts = [
+                f"rerank={chunk_rerank:.2f}",
+                f"rrf={chunk_rrf:.4f}" if chunk_rrf is not None else "",
+                f"idf_overlap={overlap:.2f}",
+            ]
+        else:
+            # Fallback to heuristic (no rerank available — test mode or API skip)
+            base = 0.65 * chunk.similarity + 0.35 * overlap
+            reason_parts = [f"sim={chunk.similarity:.2f}", f"idf_overlap={overlap:.2f}"]
 
         # Domain mismatch penalty
         chunk_domain = getattr(chunk, "domain", "unknown")
@@ -604,15 +736,17 @@ async def grade_retrieval(state: TicketState) -> dict:
         # Very short chunk penalty (likely a heading or fragment)
         length_penalty = 0.10 if len(chunk.content.strip()) < 50 else 0.0
 
-        score = max(0.0, min(1.0, base + pos_bonus - domain_penalty - length_penalty))
-
-        reason_parts = [f"sim={chunk.similarity:.2f}", f"idf_overlap={overlap:.2f}"]
         if pos_bonus:
             reason_parts.append("early_match")
         if domain_penalty:
             reason_parts.append(f"domain_mismatch({chunk_domain}≠{expected_domain})")
         if length_penalty:
             reason_parts.append("short_chunk")
+
+        score = max(0.0, min(1.0, base + pos_bonus - domain_penalty - length_penalty))
+
+        # Extract best-matching excerpt (first 300 chars containing a query term)
+        excerpt = _extract_excerpt(chunk.content, query_words)
 
         label = chr(65 + min(i, 25))  # A … Z
         graded.append(
@@ -622,8 +756,13 @@ async def grade_retrieval(state: TicketState) -> dict:
                 source=chunk.source,
                 similarity=chunk.similarity,
                 relevance_score=round(score, 4),
-                relevance_reason=", ".join(reason_parts),
+                relevance_reason=", ".join(p for p in reason_parts if p),
                 citation_label=label,
+                excerpt=excerpt,
+                rerank_score=round(chunk_rerank or 0.0, 4),
+                rrf_score=round(chunk_rrf or 0.0, 4),
+                vector_rank=getattr(chunk, "vector_rank", -1),
+                keyword_rank=getattr(chunk, "keyword_rank", -1),
             )
         )
 
@@ -679,19 +818,30 @@ async def rewrite_query_if_needed(state: TicketState) -> dict:
     strategy  = "deterministic_fallback"
     meta = LLMCallMeta()
 
+    # Include operator hint (from reject) when present
+    hint = state.get("operator_hint") or ""
+    hint_line = f"\nOperator hint: {hint}" if hint else ""
+
     # ── LLM rewrite attempt ──────────────────────────────────────────────────
+    user_content = REWRITE_USER.format(
+        domain=domain,
+        category=category,
+        intent=intent[:150],
+        original_query=original[:200],
+        quality=quality,
+    ) + hint_line
     result, meta = await llm_call(
         system=REWRITE_SYSTEM,
-        user=REWRITE_USER.format(
-            domain=domain,
-            category=category,
-            intent=intent[:150],
-            original_query=original[:200],
-            quality=quality,
-        ),
+        user=user_content,
         tag="rewrite",
         prompt_version=REWRITE_PROMPT_VERSION,
     )
+
+    if result is not None:
+        result = _validate_schema(result, {"query"}, "rewrite", meta)
+
+    full_prompt = _capture_full_prompt(REWRITE_SYSTEM, user_content)
+
     if result and result.get("query") and len(result["query"].strip()) > 10:
         rewritten = result["query"].strip()[:500]
         strategy  = result.get("strategy", "llm_rewrite")
@@ -715,6 +865,7 @@ async def rewrite_query_if_needed(state: TicketState) -> dict:
         {"original_query": original[:80], "quality": quality, "strategy": strategy},
         {"rewritten_query": rewritten[:80], "rewrite_count": new_count},
         meta,
+        full_prompt,
     )
     return {
         "rewrite_count":    new_count,
@@ -746,10 +897,15 @@ async def draft_response(state: TicketState) -> dict:
     context_parts: list[str] = []
     for chunk in useful:
         citations.append({
-            "citation_label": chunk.citation_label,
-            "source":         chunk.source,
-            "chunk_id":       chunk.chunk_id,
-            "excerpt":        chunk.content[:300],
+            "citation_label":  chunk.citation_label,
+            "source":          chunk.source,
+            "chunk_id":        chunk.chunk_id,
+            "excerpt":         chunk.excerpt or chunk.content[:300],
+            "relevance_score": round(chunk.relevance_score, 4),
+            "rerank_score":    round(chunk.rerank_score,    4),
+            "rrf_score":       round(chunk.rrf_score,       4),
+            "vector_rank":     chunk.vector_rank,
+            "keyword_rank":    chunk.keyword_rank,
         })
         context_parts.append(f"[{chunk.citation_label}] {chunk.content}")
 
@@ -758,10 +914,33 @@ async def draft_response(state: TicketState) -> dict:
     draft_type = "template"
     meta = LLMCallMeta()
 
+    # Include operator hint (from reject) in draft prompt when present
+    hint_line = ""
+    hint = state.get("operator_hint") or ""
+    if hint:
+        hint_line = f"\n\nOperator instruction: {hint}"
+
     if context_text:
-        draft_text = await _raw_llm_draft(subject, body_text, cat, context_text)
-        if draft_text:
-            draft_type = "llm"
+        user_content = DRAFT_USER.format(
+            subject=subject[:300], body=body_text[:800],
+            category=cat, context_text=context_text[:2000],
+        ) + hint_line
+        result, meta = await llm_call(
+            system=DRAFT_SYSTEM,
+            user=user_content,
+            tag="draft",
+            prompt_version=DRAFT_PROMPT_VERSION,
+            max_tokens=600,
+            temperature=0.3,
+            parse_json=False,
+        )
+        full_prompt = _capture_full_prompt(DRAFT_SYSTEM, user_content)
+        if result is not None:
+            draft_text = result.get("content", "").strip() or None
+            if draft_text:
+                draft_type = "llm"
+    else:
+        full_prompt = None
 
     # Template fallback
     if not draft_text:
@@ -788,6 +967,7 @@ async def draft_response(state: TicketState) -> dict:
         {"draft_type": draft_type, "char_count": len(draft_text or ""),
          "citations": len(citations), "prompt_version": DRAFT_PROMPT_VERSION},
         meta,
+        full_prompt,
     )
     return {
         "draft_content":           draft_text,
@@ -799,50 +979,6 @@ async def draft_response(state: TicketState) -> dict:
         "total_prompt_tokens":     meta.prompt_tokens,
         "total_completion_tokens": meta.completion_tokens,
     }
-
-
-async def _raw_llm_draft(subject: str, body: str, category: str, context_text: str) -> str | None:
-    """Direct prose completion for draft_response — no JSON parsing required.
-    Config comes exclusively from get_settings(); no os.getenv.
-    """
-    try:
-        from config import get_settings
-        settings = get_settings()
-        api_key  = settings.dashscope_api_key
-        model    = settings.llm_model
-        base_url = settings.dashscope_base_url
-    except Exception:
-        return None
-
-    if not api_key or api_key.startswith("test"):
-        return None
-
-    try:
-        import httpx
-
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            resp = await client.post(
-                f"{base_url}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": model,
-                    "messages": [
-                        {"role": "system", "content": DRAFT_SYSTEM},
-                        {"role": "user", "content": DRAFT_USER.format(
-                            subject=subject[:300], body=body[:800],
-                            category=category, context_text=context_text[:2000],
-                        )},
-                    ],
-                    "max_tokens":  600,
-                    "temperature": 0.3,
-                },
-            )
-        if resp.status_code == 200:
-            return resp.json()["choices"][0]["message"]["content"].strip()
-        log.warning("_raw_llm_draft HTTP %s", resp.status_code)
-    except Exception as exc:
-        log.warning("_raw_llm_draft failed: %s", exc)
-    return None
 
 
 async def suggest_actions(state: TicketState) -> dict:
@@ -944,31 +1080,55 @@ async def apply_human_review(state: TicketState) -> dict:
     """Re-entry point after operator review decision (checkpoint/resume contract).
 
     State contract:
-      INPUT  —  state["review_action"]: 'approved' | 'rejected' | 'escalated'
-                Injected by the future LangGraph checkpoint/resume mechanism before
-                graph execution resumes from this node.
+      INPUT  —  state["review_action"]:  'approved' | 'rejected' | 'escalated'
+                state["reject_context"]: optional dict:
+                  { reject_reason: str,
+                    resume_from:   'draft_response' | 'retrieve_knowledge' | 'rewrite_query_if_needed',
+                    operator_hint: str }   ← fed into next rewrite/draft attempt
 
       OUTPUT (approved / escalated)  — pipeline_status: 'completed'
-      OUTPUT (rejected) — draft fields cleared so draft_response can re-run;
-                          pipeline_status: 'running'
-
-    Current behaviour (no persistence yet):
-      The review API handles operator decisions out-of-band; this node is the
-      designated re-entry point once LangGraph checkpointing is wired up.
-      Until then it soft-exits as 'approved' when called without review_action.
+      OUTPUT (rejected, draft-only)  — clears draft fields only; keeps retrieval.
+      OUTPUT (rejected, full-rerun)  — clears retrieval + draft + rewrite state.
     """
-    review_action: str = state.get("review_action", "approved")  # type: ignore[attr-defined]
-    log.info("apply_human_review ticket=%s action=%s", state["ticket_id"], review_action)
+    review_action: str  = state.get("review_action", "approved")  # type: ignore[attr-defined]
+    reject_ctx: dict    = state.get("reject_context") or {}
+    resume_from: str    = reject_ctx.get("resume_from", "draft_response")
+    operator_hint: str  = reject_ctx.get("operator_hint", "")
+
+    log.info(
+        "apply_human_review ticket=%s action=%s resume_from=%s",
+        state["ticket_id"], review_action, resume_from,
+    )
 
     if review_action == "rejected":
-        # Clear draft so draft_response regenerates on next run
-        return {
-            "draft_content":    None,
-            "draft_citations":  [],
-            "draft_char_count": 0,
-            "draft_failed":     False,
-            "pipeline_status":  "running",
+        updates: dict = {
+            "pipeline_status": "running",
+            "operator_hint":   operator_hint,
         }
+        if resume_from in ("retrieve_knowledge", "rewrite_query_if_needed"):
+            # Full retrieval redo — clear everything downstream
+            updates.update({
+                "retrieved_chunks":       [],
+                "graded_chunks":          [],
+                "retrieval_quality":      None,
+                "first_retrieval_quality": None,
+                "rewrite_count":          0,
+                "rewritten_query":        None,
+                "draft_content":          None,
+                "draft_citations":        [],
+                "draft_char_count":       0,
+                "draft_failed":           False,
+            })
+        else:
+            # draft_response redo — keep retrieval, regenerate draft only
+            updates.update({
+                "draft_content":    None,
+                "draft_citations":  [],
+                "draft_char_count": 0,
+                "draft_failed":     False,
+            })
+        return updates
+
     # approved or escalated → pipeline complete
     return {"pipeline_status": "completed"}
 
@@ -1026,6 +1186,15 @@ async def record_eval_signal(state: TicketState) -> dict:
       queries_tried       — ordered list of all queries attempted
       chunk_sources       — distinct sources cited in the draft
       domain_mismatches   — how many graded chunks came from wrong domain
+
+    Governance metrics (Phase 6):
+      prompt_version      — CLASSIFY_PROMPT_VERSION (canonical version)
+      model_name          — model used in classify node
+      temperature         — temperature used in classify node
+      max_tokens          — max_tokens used in classify node
+      total_duration_ms   — sum of all step log durations
+      llm_call_count      — successful LLM calls (model set, no error)
+      schema_error_count  — schema validation violations across run
     """
     import json
 
@@ -1039,12 +1208,6 @@ async def record_eval_signal(state: TicketState) -> dict:
     chunk_sources = list({c.get("source", "unknown") for c in citations})
 
     # Domain mismatch count in final graded chunks
-    domain_mismatches = sum(
-        1 for c in graded
-        if hasattr(state.get("retrieved_chunks") or [], "__iter__")
-        # We can't look up domain from GradedChunk (doesn't store it), so use
-        # raw retrieved_chunks aligned by chunk_id
-    )
     raw_domain_map = {ch.id: getattr(ch, "domain", "unknown") for ch in chunks}
     domain_mismatches = sum(
         1 for gc in graded
@@ -1055,6 +1218,23 @@ async def record_eval_signal(state: TicketState) -> dict:
     first_quality  = state.get("first_retrieval_quality") or state.get("retrieval_quality")
     final_quality  = state.get("retrieval_quality")
     rewrite_count  = state.get("rewrite_count") or 0
+
+    # ── Governance: aggregate from step_logs ─────────────────────────────────
+    step_logs = state.get("step_logs") or []
+
+    total_duration_ms = sum(getattr(sl, "duration_ms", 0) or 0 for sl in step_logs)
+    llm_call_count    = sum(1 for sl in step_logs if getattr(sl, "llm_model", None) and not getattr(sl, "error", None))
+    schema_error_count = sum(1 for sl in step_logs if getattr(sl, "error_type", None) == "schema_violation")
+
+    # Use classify_ticket step for canonical model/temperature/max_tokens
+    classify_sl = next((sl for sl in step_logs if getattr(sl, "node_name", "") == "classify_ticket"), None)
+    model_name   = getattr(classify_sl, "llm_model", None) if classify_sl else None
+    temperature  = getattr(classify_sl, "temperature", None) if classify_sl else None
+    max_tokens_v = getattr(classify_sl, "max_tokens", None) if classify_sl else None
+    # Fallback: first step with a model set
+    if not model_name:
+        first_llm = next((sl for sl in step_logs if getattr(sl, "llm_model", None)), None)
+        model_name = getattr(first_llm, "llm_model", None) if first_llm else None
 
     eval_signal: dict = {
         # Classification
@@ -1082,6 +1262,14 @@ async def record_eval_signal(state: TicketState) -> dict:
         "policy_flags":       json.dumps(state.get("policy_flags") or []),
         "hitl_triggered":     state.get("next_step") == "HITL",
         "hitl_reason":        state.get("hitl_reason"),
+        # Governance (Phase 6)
+        "prompt_version":      CLASSIFY_PROMPT_VERSION,
+        "model_name":          model_name,
+        "temperature":         temperature,
+        "max_tokens":          max_tokens_v,
+        "total_duration_ms":   total_duration_ms,
+        "llm_call_count":      llm_call_count,
+        "schema_error_count":  schema_error_count,
     }
 
     return {"eval_signal": eval_signal}
@@ -1089,8 +1277,30 @@ async def record_eval_signal(state: TicketState) -> dict:
 
 # ── Conditional routing functions ─────────────────────────────────────────────
 
+def _should_skip_retrieval(state: TicketState) -> str:
+    """After route_knowledge_domain: skip retrieval for draft-only resume.
+
+    When the operator chose 'draft_response' resume strategy AND the worker
+    has pre-populated graded_chunks from the previous run's citations, we can
+    go straight to draft_response — producing an observable different trace
+    (no retrieve_knowledge or grade_retrieval steps).
+    """
+    reject_ctx = state.get("reject_context") or {}
+    if (
+        reject_ctx.get("resume_from") == "draft_response"
+        and state.get("graded_chunks")
+    ):
+        return "skip"   # → draft_response (reuse evidence)
+    return "retrieve"   # → retrieve_knowledge (normal path)
+
+
 def _should_rewrite(state: TicketState) -> str:
-    """After grading: retry retrieval once if quality is poor/empty."""
+    """After grading: retry retrieval once if quality is poor/empty.
+
+    Also forces a rewrite on the first pass when the operator chose
+    'rewrite_query_if_needed' as the resume strategy — this makes the
+    rewrite step observable even when the initial retrieval quality is 'ok'.
+    """
     quality = state.get("retrieval_quality", "good")
     count = state.get("rewrite_count") or 0
     try:
@@ -1098,6 +1308,10 @@ def _should_rewrite(state: TicketState) -> str:
         max_rewrites = get_settings().query_rewrite_max_attempts
     except Exception:
         max_rewrites = 1
+    # Force rewrite on first pass if operator requested it
+    reject_ctx = state.get("reject_context") or {}
+    if reject_ctx.get("resume_from") == "rewrite_query_if_needed" and count == 0:
+        return "rewrite"
     return "rewrite" if quality in ("poor", "empty") and count < max_rewrites else "draft"
 
 
@@ -1128,7 +1342,12 @@ def build_graph() -> StateGraph:
     g.add_edge("score_priority", "score_risk")
     g.add_edge("score_risk", "merge_scores")
     g.add_edge("merge_scores", "route_knowledge_domain")
-    g.add_edge("route_knowledge_domain", "retrieve_knowledge")
+    # After routing: skip retrieval entirely for draft-only resume (operator injected evidence)
+    g.add_conditional_edges(
+        "route_knowledge_domain",
+        _should_skip_retrieval,
+        {"retrieve": "retrieve_knowledge", "skip": "draft_response"},
+    )
     g.add_edge("retrieve_knowledge", "grade_retrieval")
     g.add_conditional_edges(
         "grade_retrieval",

@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
+
+env:
+  PYTHON_VERSION: "3.11"
+
+jobs:
+  # ── Job 1: Unit tests (fast, no I/O) ────────────────────────────────────────
+  test-offline:
+    name: Unit tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: workspaces/research-ops-agent
+        run: |
+          pip install --upgrade pip
+          pip install -r apps/api/requirements.txt
+
+      - name: Run unit tests
+        working-directory: workspaces/research-ops-agent
+        run: python -m pytest tests/unit -q --tb=short
+
+  # ── Job 2: Integration tests ────────────────────────────────────────────────
+  test-integration:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    needs: test-offline
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: workspaces/research-ops-agent
+        run: |
+          pip install --upgrade pip
+          pip install -r apps/api/requirements.txt
+
+      - name: Run full test suite (unit + integration)
+        working-directory: workspaces/research-ops-agent
+        env:
+          APP_ENV: test
+        run: python -m pytest tests/ -q --tb=short
+
+  # ── Job 3: Offline eval regression gate ─────────────────────────────────────
+  eval-regression:
+    name: Eval regression gate
+    runs-on: ubuntu-latest
+    needs: test-offline
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        working-directory: workspaces/research-ops-agent
+        run: |
+          pip install --upgrade pip
+          pip install -r apps/api/requirements.txt
+
+- name: Run eval (print per-case + tag + standard/resume tables)
+        working-directory: workspaces/research-ops-agent
+        # Always runs in mock mode (no API key needed).
+        # Prints the full per-case metrics table (resume cases labelled with (R)),
+        # tag aggregates, standard-run metrics, resume-only metrics, and aggregate.
+        # Each metric row shows [HARD]/[SOFT] tier and [OK]/[LOW] status.
+        run: python scripts/run_eval.py
+
+      - name: Hard fail gate (structural regressions)
+        working-directory: workspaces/research-ops-agent
+        # Exits 1 if any HARD_FAIL_METRICS metric regresses beyond its threshold.
+        # Hard-fail metrics: planning_quality, unsupported_claim_score,
+        #   evidence_count_score, resume_success_score, rerun_improvement_score.
+        # Regressions are labelled [HARD] in the output.
+        # GitHub Actions ::error:: annotations are emitted for inline PR review.
+        run: python scripts/run_eval.py --compare --hard-fail-only --ci-annotate
+
+      - name: Soft quality warnings (never blocks)
+        working-directory: workspaces/research-ops-agent
+        # Logs regressions for SOFT_WARN_METRICS only; never exits 1.
+        # Soft-warn metrics: tool_routing_accuracy, evidence_relevance_mean,
+        #   citation_coverage, unnecessary_review_score, evidence_diversity_score,
+        #   citation_precision_score, low_score_citation_rate, review_trigger_precision.
+        # GitHub Actions ::warning:: annotations are emitted for visibility.
+        run: python scripts/run_eval.py --compare --soft-warn-only --ci-annotate
+        continue-on-error: true
+
+      - name: Upload eval results as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: workspaces/research-ops-agent/tests/fixtures/eval_baseline.json
+          if-no-files-found: ignore

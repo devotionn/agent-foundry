@@ -8,13 +8,13 @@ import { ticketApi, type Ticket, type TicketStatus } from '@/lib/api'
 // ── Helpers ───────────────────────────────────────────────
 
 const STATUS_LABEL: Record<TicketStatus, string> = {
-  OPEN:           'Open',
-  CLASSIFYING:    'Classifying',
-  PENDING_REVIEW: 'Pending Review',
-  AUTO_DRAFT:     'Auto Draft',
-  APPROVED:       'Approved',
-  RESOLVED:       'Resolved',
-  ESCALATED:      'Escalated',
+  OPEN:           '待处理',
+  CLASSIFYING:    '分类中',
+  PENDING_REVIEW: '待审核',
+  AUTO_DRAFT:     '自动起草',
+  APPROVED:       '已通过',
+  RESOLVED:       '已解决',
+  ESCALATED:      '已升级',
 }
 
 function statusBadgeClass(status: TicketStatus): string {
@@ -38,11 +38,11 @@ function priorityClass(p?: string | null): string {
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
-  if (m < 1) return 'just now'
-  if (m < 60) return `${m}m ago`
+  if (m < 1) return '刚刚'
+  if (m < 60) return `${m}分钟前`
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
-  return `${Math.floor(h / 24)}d ago`
+  if (h < 24) return `${h}小时前`
+  return `${Math.floor(h / 24)}天前`
 }
 
 // ── Sub-components ────────────────────────────────────────
@@ -56,20 +56,34 @@ function MetricCard({
   accent?: 'danger' | 'warning' | 'success' | 'brand'
   icon?: React.ElementType
 }) {
-  const accentColor = accent ? `hsl(var(--${accent}))` : 'hsl(var(--text-primary))'
+  const accentHsl = {
+    danger:  'hsl(0 64% 52%)',
+    warning: 'hsl(42 80% 52%)',
+    success: 'hsl(142 48% 42%)',
+    brand:   'hsl(223 72% 56%)',
+  }[accent ?? 'brand']
+
   return (
-    <div className="metric-card flex items-start gap-3">
+    /* Bauhaus: top-edge coloured accent stripe instead of rounded icon bg */
+    <div
+      className="metric-card"
+      style={{ borderTop: `3px solid ${accentHsl}` }}
+    >
+      <p className="metric-card-label">{label}</p>
+      <p className="metric-card-value" style={{ color: accentHsl }}>{value}</p>
+      {sub && <p className="metric-card-sub">{sub}</p>}
+      {/* Square icon mark bottom-right — geometric decoration */}
       {Icon && (
-        <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5"
-          style={{ background: `hsl(var(--${accent ?? 'brand'}) / 0.12)` }}>
-          <Icon className="h-4 w-4" style={{ color: accentColor }} />
+        <div style={{
+          position: 'absolute', bottom: '16px', right: '16px',
+          width: '28px', height: '28px', borderRadius: '0',
+          background: `${accentHsl.replace(')', ' / 0.10)')}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          opacity: 0.7,
+        }}>
+          <Icon style={{ width: '14px', height: '14px', color: accentHsl }} />
         </div>
       )}
-      <div className="min-w-0 flex-1">
-        <p className="metric-card-label">{label}</p>
-        <p className="metric-card-value" style={{ color: accentColor }}>{value}</p>
-        {sub && <p className="metric-card-sub">{sub}</p>}
-      </div>
     </div>
   )
 }
@@ -80,8 +94,13 @@ function NeedsAttentionRow({ ticket }: { ticket: Ticket }) {
       href={`/console/tickets/${ticket.id}`}
       className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-hover transition-colors group"
     >
-      <div className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-        style={{ background: ticket.status === 'ESCALATED' ? 'hsl(var(--danger))' : 'hsl(var(--warning))' }} />
+      {/* Bauhaus: square status mark */}
+      <div
+        style={{
+          width: '6px', height: '6px', borderRadius: '0', flexShrink: 0,
+          background: ticket.status === 'ESCALATED' ? 'hsl(var(--danger))' : 'hsl(var(--warning))',
+        }}
+      />
       <div className="flex-1 min-w-0">
         <p className="text-sm text-text-primary truncate group-hover:text-brand transition-colors">
           {ticket.subject}
@@ -165,13 +184,13 @@ export default function DashboardPage() {
       {/* Page header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-text-primary">Operations Overview</h1>
+          <h1 className="text-lg font-semibold text-text-primary">运营总览</h1>
           <p className="text-sm text-text-muted mt-0.5">
-            {loading ? 'Loading…' : `${total} total tickets`}
+            {loading ? '加载中…' : `共 ${total} 条工单`}
           </p>
         </div>
         <Link href="/console/tickets" className="btn-ghost text-sm flex items-center gap-1.5">
-          View queue <ArrowRight className="h-3.5 w-3.5" />
+          查看队列 <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
 
@@ -185,30 +204,30 @@ export default function DashboardPage() {
           <>
             <MetricCard
               icon={AlertTriangle}
-              label="Needs Review"
+              label="待审核"
               value={pendingCount}
-              sub="awaiting operator decision"
+              sub="等待运营人员处理"
               accent="warning"
             />
             <MetricCard
               icon={TrendingUp}
-              label="Escalated"
+              label="已升级"
               value={escalatedCount}
-              sub={escalatedCount > 0 ? 'requires immediate attention' : 'queue clear'}
+              sub={escalatedCount > 0 ? '需立即处理' : '队列已清空'}
               accent={escalatedCount > 0 ? 'danger' : 'success'}
             />
             <MetricCard
               icon={Clock}
-              label="Open"
+              label="待处理"
               value={openCount}
-              sub="not yet processed"
+              sub="尚未处理"
               accent="brand"
             />
             <MetricCard
               icon={CheckCircle}
-              label="Resolved"
+              label="已解决"
               value={resolvedCount}
-              sub={`HITL rate: ${hitlRate}`}
+              sub={`人工介入率：${hitlRate}`}
               accent="success"
             />
           </>
@@ -219,7 +238,7 @@ export default function DashboardPage() {
         <div className="panel px-4 py-3 flex items-center gap-2 text-sm"
           style={{ borderColor: 'hsl(var(--danger) / 0.3)', background: 'hsl(var(--danger) / 0.06)' }}>
           <AlertTriangle className="h-4 w-4 text-danger flex-shrink-0" />
-          <span className="text-danger">Failed to load: {error}</span>
+          <span className="text-danger">加载失败：{error}</span>
         </div>
       )}
 
@@ -229,7 +248,7 @@ export default function DashboardPage() {
         <div className="panel overflow-hidden">
           <div className="panel-header">
             <div className="flex items-center gap-2">
-              <span className="panel-header-title">Needs Attention</span>
+              <span className="panel-header-title">需处理</span>
               {!loading && needsAttention.length > 0 && (
                 <span className="badge" style={{ background: 'hsl(var(--danger) / 0.12)', color: 'hsl(var(--danger))' }}>
                   {needsAttention.length}
@@ -237,7 +256,7 @@ export default function DashboardPage() {
               )}
             </div>
             <Link href="/console/tickets?status=PENDING_REVIEW" className="text-xs text-brand hover:underline">
-              See all →
+              查看全部 →
             </Link>
           </div>
           {loading ? (
@@ -247,7 +266,7 @@ export default function DashboardPage() {
           ) : needsAttention.length === 0 ? (
             <div className="empty-state py-10">
               <div className="empty-state-icon"><CheckCircle className="h-5 w-5" /></div>
-              <p className="text-sm text-text-muted">Queue is clear</p>
+              <p className="text-sm text-text-muted">队列已清空</p>
             </div>
           ) : (
             <div className="divide-y" style={{ borderColor: 'hsl(var(--border))' }}>
@@ -259,9 +278,9 @@ export default function DashboardPage() {
         {/* Recent activity */}
         <div className="panel overflow-hidden">
           <div className="panel-header">
-            <span className="panel-header-title">Recent Activity</span>
+            <span className="panel-header-title">近期动态</span>
             <Link href="/console/tickets" className="text-xs text-brand hover:underline">
-              All tickets →
+              全部工单 →
             </Link>
           </div>
           {loading ? (
@@ -270,7 +289,7 @@ export default function DashboardPage() {
             </div>
           ) : recentResolved.length === 0 ? (
             <div className="empty-state py-10">
-              <p className="text-sm text-text-muted">No resolved tickets yet</p>
+              <p className="text-sm text-text-muted">暂无已解决工单</p>
             </div>
           ) : (
             <div className="divide-y" style={{ borderColor: 'hsl(var(--border))' }}>
@@ -285,7 +304,7 @@ export default function DashboardPage() {
                       {t.subject}
                     </p>
                     <p className="text-xs text-text-muted mt-0.5">
-                      {t.category ?? 'Uncategorized'} · {timeAgo(t.created_at)}
+                      {t.category ?? '未分类'} · {timeAgo(t.created_at)}
                     </p>
                   </div>
                   <span className={statusBadgeClass(t.status)}>{STATUS_LABEL[t.status]}</span>
@@ -299,8 +318,8 @@ export default function DashboardPage() {
       {/* Status breakdown */}
       <div className="panel overflow-hidden">
         <div className="panel-header">
-          <span className="panel-header-title">Queue Status Breakdown</span>
-          <span className="text-xs text-text-muted">{total} total</span>
+          <span className="panel-header-title">状态分布</span>
+          <span className="text-xs text-text-muted">共 {total} 条</span>
         </div>
         <div className="px-4 py-3 grid grid-cols-7 gap-2">
           {(Object.entries(STATUS_LABEL) as [TicketStatus, string][]).map(([status, label]) => {

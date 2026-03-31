@@ -3,11 +3,12 @@ import Topbar from '@/components/layout/Topbar'
 
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden' }}>
       <Sidebar />
-      <div className="flex flex-1 flex-col overflow-hidden">
+      <div style={{ display: 'flex', flex: 1, flexDirection: 'column', overflow: 'hidden' }}>
         <Topbar />
-        <main className="flex-1 overflow-auto p-6">
+        {/* 24px = 3 × 8px grid unit */}
+        <main style={{ flex: 1, overflow: 'auto', padding: '24px' }}>
           {children}
         </main>
       </div>

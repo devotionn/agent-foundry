@@ -30,14 +30,20 @@ class Chunk:
 
 @dataclass
 class GradedChunk:
-    """A chunk after LLM relevance grading."""
+    """A chunk after hybrid retrieval grading."""
     chunk_id: str
     content: str
     source: str
     similarity: float
-    relevance_score: float    # LLM grade, 0.0-1.0
+    relevance_score: float    # combined final score, 0.0-1.0
     relevance_reason: str
-    citation_label: str       # e.g. "[1]" or "[billing-faq §2]"
+    citation_label: str       # e.g. "A", "B"
+    # Rich citation evidence fields
+    excerpt: str = ""         # best matching span/excerpt (<=300 chars)
+    rerank_score: float = 0.0 # LLM cross-encoder rerank score
+    rrf_score: float = 0.0    # Reciprocal Rank Fusion score
+    vector_rank: int = -1     # rank in vector channel (-1 = absent)
+    keyword_rank: int = -1    # rank in keyword channel (-1 = absent)
 
 
 @dataclass
@@ -53,6 +59,12 @@ class StepLog:
     prompt_tokens: Optional[int] = None
     completion_tokens: Optional[int] = None
     error: Optional[str] = None
+    # Governance fields (Phase 6)
+    prompt_version: str = ""
+    temperature: Optional[float] = None
+    max_tokens: Optional[int] = None
+    error_type: Optional[str] = None
+    full_prompt: Optional[str] = None
 
 
 # ─── Reducers ─────────────────────────────────────────────
@@ -106,6 +118,8 @@ class TicketState(TypedDict):
     retrieved_chunks: Annotated[list[Chunk], operator.add]  # append — supports rewrite retry
     retrieval_query: Optional[str]
     retrieval_queries: Annotated[list[str], operator.add]   # all queries tried (append)
+    # Per-pass retrieval trace records — append reducer so each pass is preserved
+    retrieval_trace: Annotated[list[dict], operator.add]
 
     # ── grade_retrieval outputs ───────────────────────────
     graded_chunks: list[GradedChunk]      # overwrite (default reducer)
@@ -141,6 +155,13 @@ class TicketState(TypedDict):
     hitl_reason: Optional[str]
     secondary_hitl_reasons: list[str]
 
+    # ── HITL partial resume context ───────────────────────────────────────────
+    # Set by review_service when operator rejects; read by apply_human_review
+    # to resume from the right node with operator instructions.
+    reject_context: Optional[dict]    # {reject_reason, resume_from, operator_hint}
+    review_action: Optional[str]      # 'approved' | 'rejected' | 'escalated'
+    operator_hint: Optional[str]      # extracted from reject_context; fed into rewrite/draft
+
     # ── Pipeline metadata ─────────────────────────────────
     step_logs: Annotated[list[StepLog], operator.add]   # append reducer
     total_prompt_tokens: Annotated[int, _add_tokens]    # accumulate
@@ -159,6 +180,8 @@ def build_initial_state(
     body: str,
     customer_email: str,
     source_channel: str = "api",
+    reject_context: Optional[dict] = None,
+    graded_chunks_init: Optional[list] = None,
 ) -> TicketState:
     """Construct a fully-initialised TicketState for a new pipeline run."""
     return TicketState(
@@ -196,8 +219,9 @@ def build_initial_state(
         retrieved_chunks=[],
         retrieval_query=None,
         retrieval_queries=[],
+        retrieval_trace=[],
         # grading
-        graded_chunks=[],
+        graded_chunks=list(graded_chunks_init) if graded_chunks_init else [],
         retrieval_quality=None,
         first_retrieval_quality=None,
         grade_skipped=False,
@@ -224,6 +248,10 @@ def build_initial_state(
         next_step=None,
         hitl_reason=None,
         secondary_hitl_reasons=[],
+        # HITL partial resume
+        reject_context=reject_context,
+        review_action=None,
+        operator_hint=(reject_context.get("operator_hint") or None) if reject_context else None,
         # metadata
         step_logs=[],
         total_prompt_tokens=0,

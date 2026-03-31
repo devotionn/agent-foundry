@@ -173,6 +173,8 @@ export const messageApi = {
     }),
 }
 
+export type ResumeStrategy = 'draft_response' | 'rewrite_query_if_needed' | 'retrieve_knowledge'
+
 export const reviewApi = {
   submit: (
     ticketId: string,
@@ -182,6 +184,10 @@ export const reviewApi = {
       version: number
       final_reply?: string
       reject_reason?: string
+      /** Which pipeline node to resume from on next agent run (reject only) */
+      resume_from?: ResumeStrategy
+      /** Free-text instruction injected into the next rewrite/draft prompt (reject only) */
+      operator_hint?: string
       escalate_to?: string
       escalate_reason?: string
     },
@@ -244,14 +250,72 @@ export const knowledgeApi = {
 export interface TimelineEvent {
   type: 'audit' | 'agent_step'
   created_at: string | null
+  // audit fields
   action?: string
   actor?: string
   detail?: Record<string, unknown>
+  // agent_step fields
   node_name?: string
   sequence_order?: number
+  run_id?: string
   duration_ms?: number | null
-  output_summary?: Record<string, unknown>
+  // LLM governance
+  llm_model?: string | null
+  prompt_tokens?: number | null
+  completion_tokens?: number | null
+  prompt_version?: string | null
+  temperature?: number | null
+  max_tokens?: number | null
+  // Error classification
   error?: string | null
+  error_type?: string | null
+  // Summaries
+  input_summary?: Record<string, unknown>
+  output_summary?: Record<string, unknown>
+  // Prompt (only populated when store_full_prompt is enabled server-side)
+  full_prompt?: string | null
+  // Structured retrieval info (only present for node_name === 'retrieve_knowledge')
+  retrieval_step?: {
+    chunks_returned: number
+    top_chunks: Array<{
+      chunk_id: string
+      source: string
+      similarity: number
+      rrf_score: number
+      rerank_score: number
+      vector_rank: number
+      keyword_rank: number
+      excerpt: string
+    }>
+    query: string
+    domain: string | null
+    is_rewrite: boolean
+  }
+}
+
+export interface StepGovernance {
+  run_id: string
+  node_name: string
+  sequence_order: number
+  llm_model: string | null
+  prompt_version: string | null
+  temperature: number | null
+  max_tokens: number | null
+  prompt_tokens: number | null
+  completion_tokens: number | null
+  duration_ms: number | null
+  error_type: string | null
+  has_error: boolean
+}
+
+export interface RetrievalTrace {
+  run_id: string
+  pass: 'first' | 'rewrite'
+  query: string
+  domain: string | null
+  n_returned: number
+  top_chunks: TimelineEvent['retrieval_step'] extends undefined ? never : NonNullable<TimelineEvent['retrieval_step']>['top_chunks']
+  duration_ms: number | null
 }
 
 export interface TraceResponse {
@@ -261,6 +325,12 @@ export interface TraceResponse {
   risk_flags: string[]
   policy_flags: string[]
   hitl_reason: string | null
+  /** Structured per-pass retrieval trace for the retrieve_knowledge steps */
+  retrieval_trace: RetrievalTrace[]
+  /** Per-step governance summary for dashboard / quick debugging */
+  steps_governance: StepGovernance[]
+  /** Whether store_full_prompt is enabled on the server */
+  store_full_prompt_enabled: boolean
   timeline: TimelineEvent[]
   runs: AgentRun[]
   drafts: {
@@ -277,6 +347,8 @@ export interface TraceResponse {
     reviewer_actor: string
     final_reply: string | null
     reject_reason: string | null
+    resume_from: ResumeStrategy | null
+    operator_hint: string | null
     escalate_to: string | null
     escalate_reason: string | null
     reviewed_at: string
@@ -302,17 +374,26 @@ export const healthApi = {
 // ── Eval API ──────────────────────────────────────────────
 
 export interface EvalMetrics {
+  // Volume
   total: number
+  // Pipeline quality
   hitl_rate: number
   avg_confidence: number
   avg_chunks_retrieved: number
   rewrite_rate: number
+  // Distribution breakdowns
   category_distribution: Record<string, number>
   retrieval_quality_distribution: Record<string, number>
   first_hit_quality_distribution: Record<string, number>
   draft_type_distribution: Record<string, number>
   hitl_reason_distribution: Record<string, number>
   operator_action_distribution: Record<string, number>
+  // Governance / prompt-management
+  prompt_version_distribution: Record<string, number>
+  model_distribution: Record<string, number>
+  avg_total_duration_ms: number
+  avg_llm_call_count: number
+  schema_error_rate: number
 }
 
 export const evalApi = {

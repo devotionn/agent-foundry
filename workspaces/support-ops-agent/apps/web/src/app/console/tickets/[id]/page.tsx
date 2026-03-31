@@ -5,7 +5,8 @@ import Link from 'next/link'
 import {
   ticketApi, agentApi, messageApi, reviewApi, traceApi,
   type Ticket, type AgentRun, type Message, type TicketStatus,
-  type TraceResponse, type ReviewTrace,
+  type TraceResponse, type ReviewTrace, type ResumeStrategy,
+  type TimelineEvent,
 } from '@/lib/api'
 
 // ── Design-token badge helpers ───────────────────────────────────────────────
@@ -64,7 +65,7 @@ function RunStatus({ run }: { run: AgentRun }) {
                 run.status === 'COMPLETED' ? 'hsl(var(--success))' : 'hsl(var(--warning))'
   return (
     <div className="mt-3">
-      <p className="section-label mb-1.5">Agent Run</p>
+      <p className="section-label mb-1.5">Agent 运行</p>
       <div className="space-y-1">
         <div className="flex items-center gap-1.5">
           <span className="text-xs" style={{ color }}>{run.status}</span>
@@ -84,25 +85,25 @@ function RunStatus({ run }: { run: AgentRun }) {
 function InforRowGroup({ ticket, run }: { ticket: Ticket; run: AgentRun | null }) {
   return (
     <div className="space-y-0">
-      <InfoRow label="Subject" value={<span className="font-medium">{ticket.subject}</span>} />
-      <InfoRow label="Customer" value={ticket.customer_email} />
-      <InfoRow label="Channel" value={ticket.source_channel} />
-      <InfoRow label="Category" value={ticket.category} />
-      <InfoRow label="Sub-category" value={ticket.sub_category} />
+      <InfoRow label="主题" value={<span className="font-medium">{ticket.subject}</span>} />
+      <InfoRow label="客户" value={ticket.customer_email} />
+      <InfoRow label="渠道" value={ticket.source_channel} />
+      <InfoRow label="分类" value={ticket.category} />
+      <InfoRow label="子分类" value={ticket.sub_category} />
       <InfoRow
-        label="Confidence"
+        label="置信度"
         value={ticket.confidence != null ? <ConfidenceBar value={ticket.confidence} /> : null}
       />
-      <InfoRow label="Created" value={new Date(ticket.created_at).toLocaleString()} />
+      <InfoRow label="创建时间" value={new Date(ticket.created_at).toLocaleString()} />
       {ticket.escalation_reason && (
-        <InfoRow label="Escalation reason" value={ticket.escalation_reason} />
+        <InfoRow label="升级原因" value={ticket.escalation_reason} />
       )}
       {ticket.escalated_to && (
-        <InfoRow label="Escalated to" value={ticket.escalated_to} />
+        <InfoRow label="升级至" value={ticket.escalated_to} />
       )}
 
       <div className="mt-3 pt-3" style={{ borderTop: '1px solid hsl(var(--border))' }}>
-        <p className="section-label mb-1.5">Original Message</p>
+        <p className="section-label mb-1.5">原始消息</p>
         <div className="rounded-md p-2.5 text-xs text-text-primary whitespace-pre-wrap leading-relaxed max-h-48 overflow-auto"
           style={{ background: 'hsl(var(--surface-1))', border: '1px solid hsl(var(--border))' }}>
           {ticket.body}
@@ -123,8 +124,8 @@ function CitationPreview({ citations }: { citations: string | null }) {
 
   if (!cits.length) return (
     <div className="empty-state py-8">
-      <p className="text-sm text-text-muted">No evidence retrieved</p>
-      <p className="text-xs text-text-disabled mt-1">Evidence appears after agent runs retrieval</p>
+      <p className="text-sm text-text-muted">暂无检索证据</p>
+      <p className="text-xs text-text-disabled mt-1">触发 Agent 运行后将显示检索证据</p>
     </div>
   )
 
@@ -159,11 +160,112 @@ function RiskFlags({ flags }: { flags: string[] }) {
   )
 }
 
+function ErrorTypeBadge({ errorType }: { errorType: string | null | undefined }) {
+  if (!errorType) return null
+  const colorMap: Record<string, string> = {
+    json_parse:       'hsl(var(--warning))',
+    schema_violation: 'hsl(var(--warning))',
+    http:             'hsl(var(--danger))',
+    api_key:          'hsl(var(--danger))',
+    exception:        'hsl(var(--danger))',
+    settings:         'hsl(var(--danger))',
+  }
+  const color = colorMap[errorType] ?? 'hsl(var(--text-disabled))'
+  return (
+    <span className="px-1.5 py-0.5 rounded text-2xs font-mono"
+      style={{ background: `${color}22`, color, border: `1px solid ${color}44` }}>
+      {errorType}
+    </span>
+  )
+}
+
+function StepGovernancePill({ label, value }: { label: string; value: React.ReactNode }) {
+  if (value == null || value === '') return null
+  return (
+    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-2xs"
+      style={{ background: 'hsl(var(--surface-2))', border: '1px solid hsl(var(--border))' }}>
+      <span style={{ color: 'hsl(var(--text-disabled))' }}>{label}</span>
+      <span className="font-mono" style={{ color: 'hsl(var(--text-secondary))' }}>{value}</span>
+    </span>
+  )
+}
+
+function RetrievalStepDetail({ rs }: { rs: NonNullable<TimelineEvent['retrieval_step']> }) {
+  const [open, setOpen] = React.useState(false)
+  return (
+    <div className="mt-1.5">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="text-2xs flex items-center gap-1"
+        style={{ color: 'hsl(var(--brand))' }}
+      >
+        <span>{open ? '▾' : '▸'}</span>
+        {rs.n_returned} 块 · {rs.is_rewrite ? '重写' : '首次'} 检索
+        {rs.domain && <span className="text-text-disabled">· {rs.domain}</span>}
+      </button>
+      {open && (
+        <div className="mt-1.5 space-y-1.5">
+          <p className="text-2xs text-text-muted font-mono truncate" title={rs.query}>
+            Query: &ldquo;{rs.query.slice(0, 80)}{rs.query.length > 80 ? '…' : ''}&rdquo;
+          </p>
+          {rs.top_chunks.map((c, i) => (
+            <div key={c.chunk_id ?? i} className="rounded p-2"
+              style={{ background: 'hsl(var(--surface-1))', border: '1px solid hsl(var(--border))' }}>
+              <div className="flex items-center gap-1.5 flex-wrap mb-1">
+                <span className="text-2xs font-mono" style={{ color: 'hsl(var(--text-muted))' }}>
+                  #{i + 1}
+                </span>
+                <span className="text-2xs truncate flex-1" style={{ color: 'hsl(var(--text-secondary))' }}>
+                  {c.source}
+                </span>
+                <span className="text-2xs font-mono" style={{ color: 'hsl(var(--success))' }}>
+                  sim={c.similarity.toFixed(3)}
+                </span>
+                {c.rerank_score > 0 && (
+                  <span className="text-2xs font-mono" style={{ color: 'hsl(var(--brand))' }}>
+                    rk={c.rerank_score.toFixed(3)}
+                  </span>
+                )}
+                <span className="text-2xs text-text-disabled font-mono">
+                  v{c.vector_rank >= 0 ? c.vector_rank : '—'} k{c.keyword_rank >= 0 ? c.keyword_rank : '—'}
+                </span>
+              </div>
+              <p className="text-2xs text-text-muted leading-relaxed line-clamp-2">{c.excerpt}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function FullPromptViewer({ fullPrompt }: { fullPrompt: string | null | undefined }) {
+  const [open, setOpen] = React.useState(false)
+  if (!fullPrompt) return null
+  return (
+    <div className="mt-1.5">
+      <button
+        onClick={() => setOpen(v => !v)}
+        className="text-2xs flex items-center gap-1"
+        style={{ color: 'hsl(var(--text-muted))' }}
+      >
+        {open ? '▾ 隐藏提示词' : '▸ 查看提示词'}
+      </button>
+      {open && (
+        <pre className="mt-1 p-2 rounded text-2xs whitespace-pre-wrap leading-relaxed max-h-48 overflow-auto"
+          style={{ background: 'hsl(var(--surface-1))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--text-secondary))' }}>
+          {fullPrompt}
+        </pre>
+      )}
+    </div>
+  )
+}
+
 function TimelinePanel({ trace }: { trace: TraceResponse | null }) {
   if (!trace) return (
     <div className="empty-state py-8">
-      <p className="text-sm text-text-muted">No timeline yet</p>
-      <p className="text-xs text-text-disabled mt-1">Trigger an agent run to see the pipeline trace</p>
+      <p className="text-sm text-text-muted">暂无时间线</p>
+      <p className="text-xs text-text-disabled mt-1">触发 Agent 运行以查看流水线轨迹</p>
     </div>
   )
 
@@ -174,6 +276,7 @@ function TimelinePanel({ trace }: { trace: TraceResponse | null }) {
         const isAudit = ev.type === 'audit'
         const isError = !!ev.error
         const dotColor = isError ? 'hsl(var(--danger))' : isAudit ? 'hsl(var(--warning))' : 'hsl(var(--brand))'
+        const totalTokens = (ev.prompt_tokens ?? 0) + (ev.completion_tokens ?? 0)
         return (
           <div key={i} className="flex gap-3">
             <div className="flex flex-col items-center w-4 flex-shrink-0">
@@ -183,18 +286,46 @@ function TimelinePanel({ trace }: { trace: TraceResponse | null }) {
               )}
             </div>
             <div className="pb-3 min-w-0 flex-1">
+              {/* Title row */}
               <div className="flex items-baseline gap-2 flex-wrap">
                 <span className="text-xs font-medium text-text-primary">
                   {isAudit ? (ev.action ?? '').replace(/_/g, ' ') : ev.node_name}
                 </span>
                 {ev.type === 'agent_step' && ev.duration_ms != null && (
-                  <span className="text-2xs font-mono" style={{ color: 'hsl(var(--text-disabled))' }}>{ev.duration_ms}ms</span>
+                  <span className="text-2xs font-mono" style={{ color: 'hsl(var(--text-disabled))' }}>
+                    {ev.duration_ms}ms
+                  </span>
                 )}
+                {ev.error_type && <ErrorTypeBadge errorType={ev.error_type} />}
               </div>
+
+              {/* Governance pills row — only for LLM steps */}
+              {ev.type === 'agent_step' && (ev.llm_model || ev.prompt_version || ev.temperature != null) && (
+                <div className="flex flex-wrap gap-1 mt-1">
+                  <StepGovernancePill label="model" value={ev.llm_model} />
+                  <StepGovernancePill label="pv" value={ev.prompt_version} />
+                  <StepGovernancePill label="T" value={ev.temperature != null ? ev.temperature.toFixed(2) : null} />
+                  <StepGovernancePill label="max_tok" value={ev.max_tokens} />
+                  {totalTokens > 0 && (
+                    <StepGovernancePill label="tokens"
+                      value={`${ev.prompt_tokens ?? 0}+${ev.completion_tokens ?? 0}`} />
+                  )}
+                </div>
+              )}
+
               {ev.actor && <p className="text-xs text-text-disabled mt-0.5">{ev.actor}</p>}
               {ev.error && (
-                <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--danger))' }}>{ev.error}</p>
+                <p className="text-xs mt-0.5 leading-relaxed" style={{ color: 'hsl(var(--danger))' }}>
+                  {ev.error}
+                </p>
               )}
+
+              {/* Retrieval step detail */}
+              {ev.retrieval_step && <RetrievalStepDetail rs={ev.retrieval_step} />}
+
+              {/* Full prompt viewer (only when server-side store_full_prompt is on) */}
+              {ev.full_prompt && <FullPromptViewer fullPrompt={ev.full_prompt} />}
+
               {ev.created_at && (
                 <p className="text-xs text-text-disabled mt-0.5">{new Date(ev.created_at).toLocaleTimeString()}</p>
               )}
@@ -210,8 +341,8 @@ function TimelinePanel({ trace }: { trace: TraceResponse | null }) {
 
 type Tab = 'thread' | 'draft' | 'evidence' | 'timeline'
 
-export default function TicketDetailPage({ params }: { params: { id: string } }) {
-  const { id } = params
+export default function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = React.use(params)
 
   const [ticket, setTicket] = useState<Ticket | null>(null)
   const [messages, setMessages] = useState<Message[]>([])
@@ -223,10 +354,10 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
   const [error, setError] = useState<string | null>(null)
   const [triggering, setTriggering] = useState(false)
   const [reviewAction, setReviewAction] = useState<'approve' | 'reject' | 'escalate' | null>(null)
-  const [reviewNote, setReviewNote] = useState(''
-  )
-  const [editedReply, setEditedReply] = useState(''
-  )
+  const [reviewNote, setReviewNote] = useState('')
+  const [rejectResume, setRejectResume] = useState<ResumeStrategy>('draft_response')
+  const [operatorHint, setOperatorHint] = useState('')
+  const [editedReply, setEditedReply] = useState('')
   const [submittingReview, setSubmittingReview] = useState(false)
   const [reviewError, setReviewError] = useState<string | null>(null)
 
@@ -274,7 +405,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
       setRun(newRun)
       await refresh()
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to trigger agent')
+      setError(e instanceof Error ? e.message : 'Agent 运行失败')
     } finally {
       setTriggering(false)
     }
@@ -294,15 +425,21 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
         // backend will auto-fill from the draft.  Pass the empty string explicitly so
         // the server can distinguish "edited" (non-empty) from "as-is" (omitted/empty).
         ...(reviewAction === 'approve' ? { final_reply: editedReply || undefined } : {}),
-        ...(reviewAction === 'reject' ? { reject_reason: reviewNote } : {}),
+        ...(reviewAction === 'reject' ? {
+          reject_reason:  reviewNote,
+          resume_from:    rejectResume,
+          operator_hint:  operatorHint || undefined,
+        } : {}),
         ...(reviewAction === 'escalate' ? { escalate_reason: reviewNote } : {}),
       })
       setReviewAction(null)
       setReviewNote('')
+      setRejectResume('draft_response')
+      setOperatorHint('')
       setEditedReply('')
       await refresh()
     } catch (e) {
-      setReviewError(e instanceof Error ? e.message : 'Review failed')
+      setReviewError(e instanceof Error ? e.message : '审核失败')
     } finally {
       setSubmittingReview(false)
     }
@@ -330,8 +467,8 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
   if (error || !ticket) {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
-        <p className="text-sm" style={{ color: 'hsl(var(--danger))' }}>{error ?? 'Ticket not found'}</p>
-        <Link href="/console/tickets" className="text-sm text-brand hover:underline">← Back to queue</Link>
+        <p className="text-sm" style={{ color: 'hsl(var(--danger))' }}>{error ?? '工单不存在'}</p>
+        <Link href="/console/tickets" className="text-sm text-brand hover:underline">← 返回队列</Link>
       </div>
     )
   }
@@ -346,10 +483,10 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
   const latestDraft = reviewTrace?.latest_draft
 
   const TABS: { id: Tab; label: string }[] = [
-    { id: 'thread', label: 'Thread' },
-    { id: 'draft', label: 'Draft' + (latestDraft ? ' ✓' : '') },
-    { id: 'evidence', label: 'Evidence' },
-    { id: 'timeline', label: 'Timeline' },
+    { id: 'thread', label: '工单详情' },
+    { id: 'draft', label: '草稿' + (latestDraft ? ' ✓' : '') },
+    { id: 'evidence', label: '证据' },
+    { id: 'timeline', label: '时间线' },
   ]
 
   return (
@@ -357,7 +494,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
 
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex items-center gap-2.5 flex-wrap">
-        <Link href="/console/tickets" className="text-xs text-text-disabled hover:text-brand transition-colors">← Queue</Link>
+        <Link href="/console/tickets" className="text-xs text-text-disabled hover:text-brand transition-colors">← 队列</Link>
         <span className="text-text-disabled text-xs">/</span>
         <h1 className="text-base font-semibold text-text-primary">
           <span className="font-mono text-text-muted text-sm">#{ticket.id.slice(0, 8)}</span>
@@ -428,8 +565,8 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
               <div className="flex flex-col gap-3">
                 {messages.length === 0 && (
                   <div className="empty-state">
-                    <p className="text-sm text-text-muted">No messages yet</p>
-                    <p className="text-xs text-text-disabled">Create a message or trigger the agent</p>
+                    <p className="text-sm text-text-muted">暂无消息</p>
+                    <p className="text-xs text-text-disabled">创建消息或触发 Agent</p>
                   </div>
                 )}
                 {messages.map((msg) => (
@@ -452,7 +589,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
                     </div>
                     <p className="text-sm text-text-primary whitespace-pre-wrap leading-relaxed">{msg.body}</p>
                     {msg.draft_id && (
-                      <p className="text-xs text-text-disabled mt-1.5">✦ Agent draft</p>
+                      <p className="text-xs text-text-disabled mt-1.5">❆ Agent 草稿</p>
                     )}
                   </div>
                 ))}
@@ -463,11 +600,11 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
             {activeTab === 'draft' && (
               <div className="flex flex-col gap-4">
                 {!latestDraft ? (
-                  <p className="text-sm text-text-muted">No draft yet. Trigger the agent first.</p>
+                  <p className="text-sm text-text-muted">尚无草稿。请先触发 Agent。</p>
                 ) : (
                   <>
                     <div className="flex items-center gap-2">
-                      <span className="section-label">Draft</span>
+                      <span className="section-label">草稿</span>
                       <span className="badge" style={{
                         background: 'hsl(var(--info) / 0.12)',
                         color: 'hsl(var(--info))'
@@ -484,7 +621,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
                         const cits = JSON.parse(latestDraft.citations ?? '[]')
                         return cits.length > 0 ? (
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs text-text-muted">Sources:</span>
+                            <span className="text-xs text-text-muted">来源：</span>
                             {cits.map((c: { citation_label: string; source: string }) => (
                               <span key={c.citation_label} className="text-xs px-2 py-0.5 bg-brand/10 text-brand rounded font-mono">
                                 [{c.citation_label}] {c.source}
@@ -498,7 +635,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
                     {/* Review history */}
                     {(reviewTrace?.reviews ?? []).length > 0 && (
                       <div>
-                        <p className="section-label mb-2">Review History</p>
+                        <p className="section-label mb-2">审核历史</p>
                         <div className="space-y-0">
                         {(reviewTrace?.reviews ?? []).map((r) => (
                           <div key={r.id} className="flex items-start gap-3 py-2.5 border-b last:border-0"
@@ -514,6 +651,14 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
                             <div className="min-w-0 flex-1">
                               <p className="text-xs text-text-secondary">{r.reviewer_actor}</p>
                               {r.reject_reason && <p className="text-xs text-text-muted mt-0.5">{r.reject_reason}</p>}
+                              {r.resume_from && (
+                                <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--brand))' }}>
+                                  恢复：{r.resume_from.replace(/_/g, ' ')}
+                                </p>
+                              )}
+                              {r.operator_hint && (
+                                <p className="text-xs text-text-muted italic mt-0.5">&ldquo;{r.operator_hint}&rdquo;</p>
+                              )}
                               {r.escalate_reason && <p className="text-xs text-text-muted mt-0.5">{r.escalate_reason}</p>}
                               {r.reviewed_at && <p className="text-xs text-text-disabled mt-0.5">{new Date(r.reviewed_at).toLocaleString()}</p>}
                             </div>
@@ -530,9 +675,9 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
             {/* Evidence / Citations */}
             {activeTab === 'evidence' && (
               <div className="flex flex-col gap-3">
-                <p className="text-xs text-text-muted uppercase tracking-wide">Retrieved Evidence</p>
+                <p className="text-xs text-text-muted uppercase tracking-wide">检索证据</p>
                 {!latestDraft ? (
-                  <p className="text-sm text-text-muted">No evidence yet.</p>
+                  <p className="text-sm text-text-muted">暂无证据。</p>
                 ) : (
                   <CitationPreview citations={latestDraft.citations} />
                 )}
@@ -542,7 +687,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
             {/* Timeline */}
             {activeTab === 'timeline' && (
               <div className="flex flex-col gap-2">
-                <p className="text-xs text-text-muted uppercase tracking-wide mb-2">Pipeline Timeline</p>
+                <p className="text-xs text-text-muted uppercase tracking-wide mb-2">流水线时间轴</p>
                 <TimelinePanel trace={trace} />
               </div>
             )}
@@ -551,7 +696,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
 
         {/* ─ Right: actions panel ─────────────────────────────────── */}
         <div className="panel p-4 overflow-auto flex flex-col gap-4">
-          <p className="text-xs text-text-muted uppercase tracking-wide">Actions</p>
+          <p className="text-xs text-text-muted uppercase tracking-wide">操作</p>
 
           {/* Trigger agent */}
           <div>
@@ -560,11 +705,11 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
               disabled={!canTrigger || triggering}
               className="w-full btn-primary text-sm py-2 disabled:opacity-40"
             >
-              {triggering ? 'Starting…' : 'Trigger Agent'}
+              {triggering ? '启动中…' : '触发 Agent'}
             </button>
             {!canTrigger && (
               <p className="text-xs text-text-muted mt-1 text-center">
-                Available in OPEN or PENDING_REVIEW
+                在 OPEN 或 PENDING_REVIEW 状态下可用
               </p>
             )}
           </div>
@@ -572,7 +717,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
           {/* Review actions */}
           {canReview && latestDraft && (
             <div className="border-t pt-4 flex flex-col gap-2.5" style={{ borderColor: 'hsl(var(--border))' }}>
-              <p className="section-label">Review Decision</p>
+              <p className="section-label">审核决策</p>
 
               {reviewError && (
                 <p className="text-xs px-2 py-1.5 rounded" style={{
@@ -583,11 +728,11 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
 
               {reviewAction === 'approve' && (
                 <>
-                  <p className="text-xs text-text-muted">Edit reply (optional):</p>
+                  <p className="text-xs text-text-muted">编辑回复（可选）：</p>
                   <textarea
                     className="input w-full text-xs resize-none"
                     rows={5}
-                    placeholder="Leave blank to use draft as-is…"
+                    placeholder="留空则使用原草稿…"
                     value={editedReply}
                     onChange={(e) => setEditedReply(e.target.value)}
                   />
@@ -595,13 +740,38 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
               )}
 
               {(reviewAction === 'reject' || reviewAction === 'escalate') && (
-                <textarea
-                  className="input w-full text-xs resize-none"
-                  rows={3}
-                  placeholder={reviewAction === 'reject' ? 'Rejection reason…' : 'Escalation reason (required)…'}
-                  value={reviewNote}
-                  onChange={(e) => setReviewNote(e.target.value)}
-                />
+                <>
+                  <textarea
+                    className="input w-full text-xs resize-none"
+                    rows={3}
+                    placeholder={reviewAction === 'reject' ? '拒绝原因…' : '升级原因（必填）…'}
+                    value={reviewNote}
+                    onChange={(e) => setReviewNote(e.target.value)}
+                  />
+                  {reviewAction === 'reject' && (
+                    <>
+                      <div>
+                        <p className="text-xs text-text-muted mb-1">恢复策略：</p>
+                        <select
+                          className="input w-full text-xs"
+                          value={rejectResume}
+                          onChange={(e) => setRejectResume(e.target.value as ResumeStrategy)}
+                        >
+                          <option value="draft_response">仅重新起草（复用证据）</option>
+                          <option value="rewrite_query_if_needed">重写查询后重新起草</option>
+                          <option value="retrieve_knowledge">全新检索 + 重新起草</option>
+                        </select>
+                      </div>
+                      <textarea
+                        className="input w-full text-xs resize-none"
+                        rows={2}
+                        placeholder="下次运行的运营提示（可选）…"
+                        value={operatorHint}
+                        onChange={(e) => setOperatorHint(e.target.value)}
+                      />
+                    </>
+                  )}
+                </>
               )}
 
               {reviewAction ? (
@@ -614,13 +784,13 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
                       reviewAction === 'escalate' ? 'btn-danger' : 'btn-warning'
                     }`}
                   >
-                    {submittingReview ? 'Submitting…' : `Confirm ${reviewAction}`}
+                    {submittingReview ? '提交中…' : `确认${reviewAction === 'approve' ? '审核' : reviewAction === 'reject' ? '驳回' : '升级'}`}
                   </button>
                   <button
-                    onClick={() => { setReviewAction(null); setReviewNote(''); setEditedReply('') }}
+                    onClick={() => { setReviewAction(null); setReviewNote(''); setEditedReply(''); setRejectResume('draft_response'); setOperatorHint('') }}
                     className="flex-1 btn-ghost text-xs py-2"
                   >
-                    Cancel
+                    取消
                   </button>
                 </div>
               ) : (
@@ -629,19 +799,19 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
                     onClick={() => setReviewAction('approve')}
                     className="w-full btn-success text-xs py-2"
                   >
-                    ✓ Approve
+                    ✓ 审核通过
                   </button>
                   <button
                     onClick={() => setReviewAction('reject')}
                     className="w-full btn-warning text-xs py-2"
                   >
-                    ↩ Reject &amp; Revise
+                    ↩ 驳回并修改
                   </button>
                   <button
                     onClick={() => setReviewAction('escalate')}
                     className="w-full btn-danger text-xs py-2"
                   >
-                    ⚠ Escalate
+                    ⚠ 升级
                   </button>
                 </div>
               )}
@@ -650,7 +820,7 @@ export default function TicketDetailPage({ params }: { params: { id: string } })
 
           {canReview && !latestDraft && (
             <p className="text-xs text-text-muted text-center border-t pt-4" style={{ borderColor: 'hsl(var(--border))' }}>
-              Trigger agent to generate a draft before reviewing.
+              请先触发 Agent 生成草稿。
             </p>
           )}
 

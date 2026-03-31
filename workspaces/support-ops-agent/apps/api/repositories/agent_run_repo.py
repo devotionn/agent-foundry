@@ -60,6 +60,10 @@ class AgentRunRepository:
             completion_tokens=data.get("completion_tokens"),
             duration_ms=data.get("duration_ms"),
             error=data.get("error"),
+            prompt_version=data.get("prompt_version"),
+            temperature=data.get("temperature"),
+            max_tokens=data.get("max_tokens"),
+            error_type=data.get("error_type"),
         )
         self._db.add(step)
         await self._db.flush()

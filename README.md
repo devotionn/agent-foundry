@@ -38,6 +38,7 @@ This is an open-source AI agent engineering repository for structured learning, 
 | --- | --- | --- |
 | [`workspaces/smart-doc-agent`](workspaces/smart-doc-agent/README.md) | FastAPI, LangGraph, ChromaDB, Next.js | Document QA, grounded answers, citations, RAG workflow |
 | [`workspaces/support-ops-agent`](workspaces/support-ops-agent/README.md) | FastAPI, LangGraph, evals, HITL console, Next.js | Ticket operations, review flows, audit trail, agent runtime, retrieval |
+| [`workspaces/research-ops-agent`](workspaces/research-ops-agent/README.md) | FastAPI, LangGraph, MCP, evals, report workflows | Research planning, tool orchestration, evidence ledger, and report generation |
 
 ## Learning Path
 
@@ -98,6 +99,7 @@ Each workspace has its own setup and runtime instructions:
 
 - [`workspaces/smart-doc-agent/README.md`](workspaces/smart-doc-agent/README.md)
 - [`workspaces/support-ops-agent/README.md`](workspaces/support-ops-agent/README.md)
+- [`workspaces/research-ops-agent/README.md`](workspaces/research-ops-agent/README.md)
 
 ## Repo Policy
 

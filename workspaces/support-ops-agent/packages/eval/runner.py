@@ -14,15 +14,26 @@ log = logging.getLogger(__name__)
 class EvalRunner:
     """Run offline eval against fixture cases.
 
-    Usage:
+    Usage (basic)::
         runner = EvalRunner()
         summary = asyncio.run(runner.run_all())
         print(summary)
+
+    Usage (baseline comparison)::
+        runner = EvalRunner(baseline_path=pathlib.Path("baseline.json"))
+        summary = asyncio.run(runner.run_all())
+        # summary["baseline_diff"] contains per-metric deltas
+        # summary["ci_passed"] is True/False
     """
 
-    def __init__(self, fixture_path: pathlib.Path | None = None) -> None:
+    def __init__(
+        self,
+        fixture_path: pathlib.Path | None = None,
+        baseline_path: pathlib.Path | None = None,
+    ) -> None:
         from eval.cases import EvalCase, load_cases
         self._fixture_path = fixture_path
+        self._baseline_path = baseline_path
         self._cases: list[EvalCase] = load_cases(fixture_path)
 
     # ── Public API ────────────────────────────────────────
@@ -39,7 +50,7 @@ class EvalRunner:
                 "PASS" if result["passed"] else "FAIL",
             )
 
-        from eval.metrics import compute_metrics
+        from eval.metrics import compute_metrics, check_ci_thresholds
         summary = compute_metrics(results)
         summary["details"] = [
             {
@@ -50,6 +61,20 @@ class EvalRunner:
             }
             for r in results
         ]
+
+        # Baseline comparison
+        if self._baseline_path and self._baseline_path.exists():
+            from eval.metrics import compare_to_baseline
+            baseline = json.loads(self._baseline_path.read_text(encoding="utf-8"))
+            summary["baseline_diff"] = compare_to_baseline(summary, baseline)
+        else:
+            summary["baseline_diff"] = None
+
+        # CI threshold check
+        ci_passed, ci_failures = check_ci_thresholds(summary)
+        summary["ci_passed"] = ci_passed
+        summary["ci_failures"] = ci_failures
+
         return summary
 
     async def run_category(self, category: str) -> dict[str, Any]:
@@ -60,6 +85,30 @@ class EvalRunner:
 
         from eval.metrics import compute_metrics
         return compute_metrics(results)
+
+    def save_results(self, summary: dict[str, Any], path: pathlib.Path) -> None:
+        """Persist summary to JSON (can be used as next run's baseline)."""
+        # Remove non-serialisable EvalCase objects from details before saving
+        exportable = {k: v for k, v in summary.items() if k != "details"}
+        exportable["details"] = [
+            {k: v for k, v in d.items() if k != "case"}
+            for d in (summary.get("details") or [])
+        ]
+        path.write_text(json.dumps(exportable, indent=2, default=str), encoding="utf-8")
+        log.info("EvalRunner: results saved to %s", path)
+
+    def save_baseline(self, summary: dict[str, Any], path: pathlib.Path | None = None) -> pathlib.Path:
+        """Save current run summary as the new baseline.
+
+        Convenience wrapper around save_results(). Defaults to
+        ``.eval_baseline.json`` in the current working directory.
+        Returns the path that was written.
+        """
+        if path is None:
+            path = pathlib.Path(".eval_baseline.json")
+        self.save_results(summary, path)
+        log.info("EvalRunner: baseline saved to %s", path)
+        return path
 
     # ── Internal ──────────────────────────────────────────
 
@@ -151,6 +200,20 @@ class EvalRunner:
             chunks = final_state.get("retrieved_chunks") or []
             checks["chunks_retrieved_ok"] = len(chunks) >= expected["chunks_min"]
 
+        # Rerank assertions (passes when all chunks have ok or test_skip status)
+        if "rerank_ok" in expected:
+            chunks = final_state.get("retrieved_chunks") or []
+            checks["rerank_ok"] = all(
+                getattr(c, "rerank_status", "test_skip") in ("ok", "test_skip")
+                for c in chunks
+            ) if expected["rerank_ok"] else True
+
+        # First-hit quality assertions
+        if "first_hit_quality_in" in expected:
+            checks["first_hit_quality_ok"] = (
+                final_state.get("first_hit_quality") in expected["first_hit_quality_in"]
+            )
+
         # Draft assertions
         if "draft_has_content" in expected and expected["draft_has_content"]:
             content = final_state.get("draft_content") or ""
@@ -176,3 +239,4 @@ class EvalRunner:
         checks["pipeline_ran"] = final_state.get("pipeline_status") != "failed"
 
         return checks
+

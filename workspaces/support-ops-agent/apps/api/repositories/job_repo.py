@@ -10,7 +10,6 @@ Designed for concurrent workers:
 from __future__ import annotations
 
 import json
-import os
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import and_, or_, select
@@ -20,8 +19,11 @@ from models.job import Job
 
 
 def _is_postgres() -> bool:
-    url = os.getenv("DATABASE_URL", "sqlite://")
-    return "postgresql" in url or "postgres" in url
+    try:
+        from config import get_settings
+        return "postgresql" in get_settings().database_url
+    except Exception:
+        return False
 
 
 def _now() -> datetime:

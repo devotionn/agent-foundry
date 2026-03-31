@@ -1,8 +1,11 @@
 """Review + Draft schemas."""
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
+
+# Valid values for the reject partial-resume strategy
+ResumeStrategy = Literal["draft_response", "rewrite_query_if_needed", "retrieve_knowledge"]
 
 
 class ReviewSubmit(BaseModel):
@@ -17,6 +20,13 @@ class ReviewSubmit(BaseModel):
 
     # reject
     reject_reason: Optional[str] = Field(None, max_length=2_000)
+    # Which node to resume from on next agent run:
+    #   draft_response          — reuse existing evidence, re-draft only
+    #   rewrite_query_if_needed — rewrite the search query then re-draft
+    #   retrieve_knowledge      — full fresh retrieval + re-draft
+    resume_from: Optional[ResumeStrategy] = Field(None)
+    # Free-text instruction fed into the next rewrite/draft prompt
+    operator_hint: Optional[str] = Field(None, max_length=2_000)
 
     # escalate
     escalate_to: Optional[str] = Field(None, max_length=128)
@@ -33,6 +43,8 @@ class ReviewResponse(BaseModel):
     action: str
     final_reply: Optional[str]
     reject_reason: Optional[str]
+    resume_from: Optional[ResumeStrategy]
+    operator_hint: Optional[str]
     escalate_to: Optional[str]
     escalate_reason: Optional[str]
     reviewed_at: datetime

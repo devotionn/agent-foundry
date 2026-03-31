@@ -1,311 +1,315 @@
-/* Design tokens — CSS custom properties
-   Source: docs/product/design-system.md
-   Usage: var(--token-name) in CSS, hsl(var(--token-name)) in Tailwind
-*/
+﻿/* ═══════════════════════════════════════════════════════════════════
+   BAUHAUS DESIGN SYSTEM — Support Ops Console
+   ───────────────────────────────────────────────────────────────────
+   Principles
+   · Form follows function — every token earns its place
+   · Geometric discipline — right angles, 8 px grid, no ornament
+   · Primary colour triad — brand blue, red (danger), yellow (warning)
+   · Typography as structure — mechanical hierarchy, tight tracking
+   · Hairline precision — 1 px borders, 3–4 px accent markers
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ── Design Tokens ─────────────────────────────────────────────── */
 @layer base {
   :root {
-    /* ── Surface hierarchy ── */
-    --bg-base:   220 16% 8%;
-    --surface-0: 220 14% 11%;
-    --surface-1: 220 13% 15%;
-    --surface-2: 220 11% 20%;
-    --surface-3: 220  9% 27%;
-    --surface-hover: 220 11% 24%;
+    /* Surfaces: near-black, precisely stepped */
+    --bg-base:       0 0%  5%;
+    --surface-0:     0 0%  8%;
+    --surface-1:     0 0% 11%;
+    --surface-2:     0 0% 16%;
+    --surface-3:     0 0% 22%;
+    --surface-hover: 0 0% 13%;
 
-    /* ── Text ── */
-    --text-primary:   220 10% 93%;
-    --text-secondary: 220  8% 66%;
-    --text-muted:     220  6% 46%;
-    --text-disabled:  220  5% 32%;
+    /* Text: warm off-white (canvas/parchment tonality) */
+    --text-primary:   35  8% 91%;
+    --text-secondary: 35  5% 63%;
+    --text-muted:     35  3% 44%;
+    --text-disabled:  35  2% 28%;
 
-    /* ── Brand (professional blue) ── */
-    --brand:       215 68% 54%;
-    --brand-hover: 215 68% 62%;
-    --brand-subtle:215 68% 54%;   /* used at /10 /15 /20 opacity */
+    /* Brand: Bauhaus primary blue */
+    --brand:       223 72% 56%;
+    --brand-hover: 223 72% 64%;
+    --brand-subtle:223 72% 56%;
 
-    /* ── Ticket status colours ── */
-    --status-open:           220 15% 58%;
-    --status-classifying:    210 70% 58%;
-    --status-pending-review: 38  88% 56%;
-    --status-auto-draft:     200 68% 58%;
-    --status-approved:       145 58% 46%;
-    --status-resolved:       145 48% 38%;
-    --status-escalated:      0   68% 56%;
+    /* Ticket status */
+    --status-open:           220 12% 56%;
+    --status-classifying:    223 72% 58%;
+    --status-pending-review: 42  80% 52%;
+    --status-auto-draft:     200 62% 56%;
+    --status-approved:       142 48% 42%;
+    --status-resolved:       142 38% 33%;
+    --status-escalated:      0   64% 52%;
 
-    /* ── Semantic ── */
-    --danger:  0   68% 56%;
-    --warning: 38  88% 56%;
-    --success: 145 58% 46%;
-    --info:    210 68% 58%;
+    /* Semantic (Bauhaus primary colour triad) */
+    --danger:  0   64% 52%;
+    --warning: 42  80% 52%;
+    --success: 142 48% 42%;
+    --info:    223 72% 58%;
 
-    /* ── Priority ── */
-    --priority-low:    220 12% 52%;
-    --priority-medium: 210 68% 58%;
-    --priority-high:   32  88% 56%;
-    --priority-urgent: 0   68% 56%;
+    /* Priority */
+    --priority-low:    220 10% 48%;
+    --priority-medium: 223 72% 58%;
+    --priority-high:   32  84% 54%;
+    --priority-urgent: 0   64% 52%;
 
-    /* ── Border ── */
-    --border: 220 10% 22%;
+    /* Border: single hairline weight throughout */
+    --border: 0 0% 14%;
   }
 
-  /* Light mode override (opt-in via .light class) */
   .light {
-    --bg-base:   220 20% 97%;
-    --surface-0: 0   0%  100%;
-    --surface-1: 220 15% 96%;
-    --surface-2: 220 12% 91%;
-    --surface-3: 220 10% 84%;
-    --surface-hover: 220 12% 93%;
-
+    --bg-base:       0 0% 97%;
+    --surface-0:     0 0% 100%;
+    --surface-1:     0 0% 95%;
+    --surface-2:     0 0% 89%;
+    --surface-3:     0 0% 82%;
+    --surface-hover: 0 0% 92%;
     --text-primary:   220 20% 10%;
     --text-secondary: 220 12% 34%;
-    --text-muted:     220  8% 54%;
+    --text-muted:     220  8% 52%;
     --text-disabled:  220  6% 68%;
-
-    --brand:       215 70% 46%;
-    --brand-hover: 215 70% 38%;
-
-    --border: 220 10% 84%;
+    --brand:       223 72% 44%;
+    --brand-hover: 223 72% 36%;
+    --border: 0 0% 84%;
   }
 
   * { border-color: hsl(var(--border)); }
 
-  html { font-size: 14px; }
+  html { font-size: 14px; --grid: 8px; }
 
   body {
     background-color: hsl(var(--bg-base));
     color: hsl(var(--text-primary));
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    letter-spacing: -0.01em;
   }
 
-  /* Custom scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  .font-mono, code, pre, [data-mono] {
+    font-family: 'IBM Plex Mono', 'JetBrains Mono', 'Consolas', monospace;
+    letter-spacing: 0;
+  }
+
+  ::-webkit-scrollbar       { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--surface-3)); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--surface-3)); border-radius: 0; }
   ::-webkit-scrollbar-thumb:hover { background: hsl(var(--text-disabled)); }
 }
 
-/* ── Core component utilities ───────────────────────────── */
+/* ── Component Lexicon ─────────────────────────────────────────── */
 @layer components {
 
-  /* ── Status badges: use design tokens, not raw Tailwind colors ── */
+  /* Status badges: square, uppercase, tight */
   .badge {
-    @apply inline-flex items-center gap-1 rounded px-2 py-0.5 text-xs font-medium leading-none;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 6px;
+    font-size: 0.6875rem; font-weight: 600;
+    line-height: 1.2; letter-spacing: 0.05em;
+    text-transform: uppercase; border-radius: 2px;
   }
   .badge-dot::before {
-    content: '';
-    @apply inline-block w-1.5 h-1.5 rounded-full bg-current mr-0.5;
+    content: ''; display: inline-block;
+    width: 5px; height: 5px; border-radius: 0;
+    background: currentColor; margin-right: 2px; flex-shrink: 0;
   }
-  .badge-open           { color: hsl(var(--status-open));           background: hsl(var(--status-open) / 0.12); }
-  .badge-classifying    { color: hsl(var(--status-classifying));    background: hsl(var(--status-classifying) / 0.12); }
-  .badge-pending-review { color: hsl(var(--status-pending-review)); background: hsl(var(--status-pending-review) / 0.15); }
-  .badge-auto-draft     { color: hsl(var(--status-auto-draft));     background: hsl(var(--status-auto-draft) / 0.12); }
-  .badge-approved       { color: hsl(var(--status-approved));       background: hsl(var(--status-approved) / 0.12); }
-  .badge-resolved       { color: hsl(var(--status-resolved));       background: hsl(var(--status-resolved) / 0.10); }
-  .badge-escalated      { color: hsl(var(--status-escalated));      background: hsl(var(--status-escalated) / 0.15); }
+  .badge-open           { color: hsl(var(--status-open));           background: hsl(var(--status-open) / 0.14); }
+  .badge-classifying    { color: hsl(var(--status-classifying));    background: hsl(var(--status-classifying) / 0.14); }
+  .badge-pending-review { color: hsl(var(--status-pending-review)); background: hsl(var(--status-pending-review) / 0.16); }
+  .badge-auto-draft     { color: hsl(var(--status-auto-draft));     background: hsl(var(--status-auto-draft) / 0.14); }
+  .badge-approved       { color: hsl(var(--status-approved));       background: hsl(var(--status-approved) / 0.14); }
+  .badge-resolved       { color: hsl(var(--status-resolved));       background: hsl(var(--status-resolved) / 0.12); }
+  .badge-escalated      { color: hsl(var(--status-escalated));      background: hsl(var(--status-escalated) / 0.16); }
 
-  /* ── Priority indicators ── */
   .priority-low    { color: hsl(var(--priority-low)); }
   .priority-medium { color: hsl(var(--priority-medium)); }
-  .priority-high   { color: hsl(var(--priority-high)); font-weight: 500; }
+  .priority-high   { color: hsl(var(--priority-high));   font-weight: 500; }
   .priority-urgent { color: hsl(var(--priority-urgent)); font-weight: 600; }
 
-  /* ── Priority left-border on table rows ── */
-  .row-priority-low    { border-left: 2px solid hsl(var(--priority-low) / 0.4); }
-  .row-priority-medium { border-left: 2px solid hsl(var(--priority-medium) / 0.5); }
-  .row-priority-high   { border-left: 2px solid hsl(var(--priority-high) / 0.7); }
-  .row-priority-urgent { border-left: 2px solid hsl(var(--priority-urgent)); }
+  /* Priority 3px left-edge marker (Bauhaus accent bar) */
+  .row-priority-low    { border-left: 3px solid hsl(var(--priority-low) / 0.35); }
+  .row-priority-medium { border-left: 3px solid hsl(var(--priority-medium) / 0.55); }
+  .row-priority-high   { border-left: 3px solid hsl(var(--priority-high) / 0.80); }
+  .row-priority-urgent { border-left: 3px solid hsl(var(--priority-urgent)); }
 
-  /* ── Risk flag badge ── */
   .badge-risk {
-    color: hsl(var(--danger));
-    background: hsl(var(--danger) / 0.12);
-    border: 1px solid hsl(var(--danger) / 0.25);
-    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+    color: hsl(var(--danger)); background: hsl(var(--danger) / 0.12);
+    border: 1px solid hsl(var(--danger) / 0.28);
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 6px; font-size: 0.6875rem; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase; border-radius: 2px;
   }
 
-  /* ── Panel card container ── */
-  .panel {
-    background: hsl(var(--surface-0));
-    border: 1px solid hsl(var(--border));
-    @apply rounded-lg;
-  }
-
-  /* ── Section header within a panel ── */
+  /* Panel: rectangular, no rounding */
+  .panel { background: hsl(var(--surface-0)); border: 1px solid hsl(var(--border)); border-radius: 0; }
   .panel-header {
     border-bottom: 1px solid hsl(var(--border));
-    @apply flex items-center justify-between px-4 py-3;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
   }
   .panel-header-title {
-    @apply text-sm font-medium;
+    font-size: 0.6875rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
     color: hsl(var(--text-primary));
   }
 
-  /* ── Subsection label ── */
   .section-label {
-    @apply text-xs font-medium uppercase tracking-widest;
+    font-size: 0.5625rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
     color: hsl(var(--text-muted));
-    letter-spacing: 0.07em;
   }
 
-  /* ── Meta row (label + value inline in sidebar) ── */
-  .meta-row {
-    @apply flex flex-col py-2;
-    border-bottom: 1px solid hsl(var(--border));
-  }
+  .meta-row { display: flex; flex-direction: column; padding: 8px 0; border-bottom: 1px solid hsl(var(--border)); }
   .meta-row:last-child { border-bottom: none; }
   .meta-label {
-    @apply text-xs uppercase tracking-wide mb-0.5;
-    color: hsl(var(--text-muted));
+    font-size: 0.5625rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: hsl(var(--text-muted)); margin-bottom: 3px;
   }
-  .meta-value {
-    @apply text-sm;
-    color: hsl(var(--text-primary));
-  }
+  .meta-value { font-size: 0.8125rem; color: hsl(var(--text-primary)); }
 
-  /* ── Buttons ── */
+  /* Buttons: flat 2px radius rectangles */
   .btn-primary {
-    background: hsl(var(--brand));
-    color: white;
-    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+    background: hsl(var(--brand)); color: #fff; border-radius: 2px;
+    padding: 7px 16px; font-size: 0.8125rem; font-weight: 600;
+    letter-spacing: 0.02em; transition: background 0.12s;
+    cursor: pointer; border: none; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-primary:hover:not(:disabled) { background: hsl(var(--brand-hover)); }
+  .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; }
 
   .btn-ghost {
-    color: hsl(var(--text-secondary));
-    @apply rounded-md px-3 py-1.5 text-sm transition-colors;
+    color: hsl(var(--text-secondary)); border-radius: 2px;
+    padding: 6px 12px; font-size: 0.8125rem; font-weight: 500;
+    transition: background 0.1s, color 0.1s;
+    cursor: pointer; background: transparent; border: none; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-ghost:hover { background: hsl(var(--surface-hover)); color: hsl(var(--text-primary)); }
 
+  .btn-secondary {
+    background: hsl(var(--surface-1)); color: hsl(var(--text-primary));
+    border: 1px solid hsl(var(--border)); border-radius: 2px;
+    padding: 6px 14px; font-size: 0.8125rem; font-weight: 500;
+    transition: background 0.1s; cursor: pointer; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-secondary:hover:not(:disabled) { background: hsl(var(--surface-2)); }
+  .btn-secondary:disabled { opacity: 0.38; cursor: not-allowed; }
+
   .btn-danger {
-    background: hsl(var(--danger));
-    color: white;
-    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40;
+    background: hsl(var(--danger)); color: #fff; border-radius: 2px;
+    padding: 7px 16px; font-size: 0.8125rem; font-weight: 600;
+    transition: background 0.12s; cursor: pointer; border: none; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-danger:hover:not(:disabled) { background: hsl(var(--danger) / 0.85); }
+  .btn-danger:disabled { opacity: 0.38; cursor: not-allowed; }
 
   .btn-success {
-    background: hsl(var(--success));
-    color: white;
-    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40;
+    background: hsl(var(--success)); color: #fff; border-radius: 2px;
+    padding: 7px 16px; font-size: 0.8125rem; font-weight: 600;
+    transition: background 0.12s; cursor: pointer; border: none; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-success:hover:not(:disabled) { background: hsl(var(--success) / 0.85); }
+  .btn-success:disabled { opacity: 0.38; cursor: not-allowed; }
 
   .btn-warning {
-    background: hsl(var(--warning));
-    color: hsl(220 20% 8%);
-    @apply rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40;
+    background: hsl(var(--warning)); color: hsl(0 0% 8%); border-radius: 2px;
+    padding: 7px 16px; font-size: 0.8125rem; font-weight: 600;
+    transition: background 0.12s; cursor: pointer; border: none; font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
   }
   .btn-warning:hover:not(:disabled) { background: hsl(var(--warning) / 0.85); }
+  .btn-warning:disabled { opacity: 0.38; cursor: not-allowed; }
 
-  /* ── Input / Textarea ── */
+  /* Input: sharp */
   .input {
-    background: hsl(var(--surface-1));
-    border: 1px solid hsl(var(--border));
-    color: hsl(var(--text-primary));
-    @apply rounded-md px-3 py-1.5 text-sm transition-colors outline-none;
+    background: hsl(var(--surface-1)); border: 1px solid hsl(var(--border));
+    color: hsl(var(--text-primary)); border-radius: 2px;
+    padding: 6px 12px; font-size: 0.8125rem; font-family: inherit;
+    outline: none; transition: border-color 0.12s, box-shadow 0.12s; width: 100%;
   }
   .input::placeholder { color: hsl(var(--text-muted)); }
-  .input:focus { border-color: hsl(var(--brand)); box-shadow: 0 0 0 2px hsl(var(--brand) / 0.15); }
+  .input:focus { border-color: hsl(var(--brand)); box-shadow: 0 0 0 2px hsl(var(--brand) / 0.18); }
 
-  /* ── Table ── */
-  .data-table { @apply w-full text-sm; }
-  .data-table thead tr {
-    border-bottom: 1px solid hsl(var(--border));
-  }
+  /* Data table: strict horizontal hairlines */
+  .data-table { width: 100%; font-size: 0.8125rem; }
+  .data-table thead tr { border-bottom: 1px solid hsl(var(--border)); }
   .data-table thead th {
-    @apply px-4 py-2.5 text-left font-medium;
-    color: hsl(var(--text-muted));
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    padding: 10px 16px; text-align: left;
+    font-size: 0.5625rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: hsl(var(--text-muted)); white-space: nowrap;
   }
-  .data-table tbody tr {
-    border-bottom: 1px solid hsl(var(--border));
-    transition: background 0.1s;
-  }
+  .data-table tbody tr { border-bottom: 1px solid hsl(var(--border)); transition: background 0.08s; }
   .data-table tbody tr:last-child { border-bottom: none; }
   .data-table tbody tr:hover { background: hsl(var(--surface-hover)); }
-  .data-table tbody td { @apply px-4 py-2.5; }
+  .data-table tbody td { padding: 10px 16px; }
 
-  /* ── Loading skeleton ── */
+  /* Skeleton: sharp */
   .skeleton {
-    background: hsl(var(--surface-2));
-    @apply rounded animate-pulse;
+    background: hsl(var(--surface-2)); border-radius: 2px;
+    animation: bauhaus-pulse 1.6s cubic-bezier(0.4,0,0.6,1) infinite;
   }
+  @keyframes bauhaus-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.42; } }
 
-  /* ── Empty state visual ── */
-  .empty-state {
-    @apply flex flex-col items-center justify-center gap-3 py-16 text-center;
-  }
+  /* Empty state: square icon box */
+  .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 64px 0; text-align: center; }
   .empty-state-icon {
-    @apply w-10 h-10 rounded-full flex items-center justify-center;
-    background: hsl(var(--surface-2));
-    color: hsl(var(--text-muted));
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    background: hsl(var(--surface-2)); color: hsl(var(--text-muted)); border-radius: 0;
   }
 
-  /* ── Stat metric card ── */
+  /* Metric card: top-edge accent stripe, bold IBM Plex Mono numbers */
   .metric-card {
-    background: hsl(var(--surface-0));
-    border: 1px solid hsl(var(--border));
-    @apply rounded-lg p-4;
+    background: hsl(var(--surface-0)); border: 1px solid hsl(var(--border));
+    border-radius: 0; padding: 20px; position: relative;
   }
   .metric-card-label {
-    @apply text-xs uppercase tracking-wider font-medium;
-    color: hsl(var(--text-muted));
+    font-size: 0.5625rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase; color: hsl(var(--text-muted));
   }
   .metric-card-value {
-    @apply text-2xl font-semibold mt-1;
+    font-size: 2rem; font-weight: 700; margin-top: 8px; line-height: 1;
     color: hsl(var(--text-primary));
     font-variant-numeric: tabular-nums;
+    font-family: 'IBM Plex Mono', 'JetBrains Mono', monospace;
+    letter-spacing: -0.03em;
   }
-  .metric-card-sub {
-    @apply text-xs mt-1;
-    color: hsl(var(--text-muted));
-  }
+  .metric-card-sub { font-size: 0.6875rem; margin-top: 6px; color: hsl(var(--text-muted)); }
 
-  /* ── Tabs ── */
-  .tab-bar {
-    border-bottom: 1px solid hsl(var(--border));
-    @apply flex px-1;
-  }
+  /* Tabs: 2px underline indicator */
+  .tab-bar { border-bottom: 1px solid hsl(var(--border)); display: flex; padding: 0 4px; }
   .tab-item {
-    @apply px-4 py-2.5 text-xs font-medium border-b-2 border-transparent transition-colors;
-    color: hsl(var(--text-muted));
+    padding: 10px 16px; font-size: 0.625rem; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    border-bottom: 2px solid transparent; color: hsl(var(--text-muted));
+    transition: color 0.12s, border-color 0.12s; cursor: pointer;
+    background: transparent; border-top: none; border-left: none; border-right: none;
+    font-family: inherit;
   }
   .tab-item:hover { color: hsl(var(--text-secondary)); }
-  .tab-item-active {
-    border-bottom-color: hsl(var(--brand));
-    color: hsl(var(--brand));
+  .tab-item.active, .tab-item[data-active="true"] {
+    color: hsl(var(--text-primary)); border-bottom-color: hsl(var(--brand));
   }
 
-  /* ── Timeline ── */
-  .timeline-dot-agent { background: hsl(var(--brand)); }
-  .timeline-dot-audit { background: hsl(var(--warning)); }
-  .timeline-dot-system { background: hsl(var(--surface-3)); }
-
-  /* ── Confidence indicator ── */
-  .confidence-bar-track {
-    height: 4px;
-    background: hsl(var(--surface-2));
-    @apply rounded-full overflow-hidden;
+  /* Timeline step dot: square */
+  .timeline-step-dot {
+    width: 8px; height: 8px; border-radius: 0;
+    background: hsl(var(--surface-3)); flex-shrink: 0; margin-top: 5px;
   }
-  .confidence-bar-fill {
-    height: 100%;
-    @apply rounded-full transition-all;
-  }
+  .timeline-step-dot.active { background: hsl(var(--brand)); }
+  .timeline-step-dot.error  { background: hsl(var(--danger)); }
 
-  /* ── Category domain badge ── */
-  .badge-billing   { color: hsl(38 88% 56%);  background: hsl(38 88% 56% / 0.12); }
-  .badge-technical { color: hsl(210 68% 58%); background: hsl(210 68% 58% / 0.12); }
-  .badge-account   { color: hsl(270 60% 60%); background: hsl(270 60% 60% / 0.12); }
-  .badge-general   { color: hsl(var(--text-muted)); background: hsl(var(--surface-2)); }
-  .badge-shipping  { color: hsl(145 58% 46%); background: hsl(145 58% 46% / 0.12); }
+  /* Horizontal rule */
+  .rule { border: 0; border-top: 1px solid hsl(var(--border)); margin: 0; }
 }

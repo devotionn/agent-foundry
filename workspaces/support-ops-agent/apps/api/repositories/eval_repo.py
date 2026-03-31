@@ -76,12 +76,23 @@ class EvalRepository:
                 "draft_type_distribution": {},
                 "hitl_reason_distribution": {},
                 "operator_action_distribution": {},
+                # Governance
+                "prompt_version_distribution": {},
+                "model_distribution": {},
+                "avg_total_duration_ms": 0.0,
+                "avg_llm_call_count": 0.0,
+                "schema_error_rate": 0.0,
             }
 
         hitl_count = sum(1 for r in rows if r.hitl_triggered)
         conf_sum = sum(r.classify_confidence or 0.0 for r in rows)
         chunk_sum = sum(r.chunks_retrieved or 0 for r in rows)
         rewrite_count = sum(1 for r in rows if r.rewrite_attempted)
+
+        # Governance aggregates
+        duration_sum = sum(r.total_duration_ms or 0 for r in rows)
+        llm_call_sum = sum(r.llm_call_count or 0 for r in rows)
+        schema_err_total = sum(r.schema_error_count or 0 for r in rows)
 
         def _dist(items: list[str | None]) -> dict[str, int]:
             d: dict[str, int] = {}
@@ -104,4 +115,10 @@ class EvalRepository:
                 [r.hitl_reason for r in rows if r.hitl_triggered]
             ),
             "operator_action_distribution": _dist([r.operator_action for r in rows]),
+            # Governance dimensions
+            "prompt_version_distribution": _dist([r.prompt_version for r in rows]),
+            "model_distribution": _dist([r.model_name for r in rows]),
+            "avg_total_duration_ms": round(duration_sum / total, 1),
+            "avg_llm_call_count": round(llm_call_sum / total, 2),
+            "schema_error_rate": round(schema_err_total / max(total, 1), 4),
         }

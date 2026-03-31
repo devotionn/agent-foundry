@@ -79,3 +79,32 @@ def sanitize_fields(**fields: str) -> tuple[dict[str, str], list[str]]:
         for w in warnings:
             all_warnings.append(f"{name}:{w}")
     return result, all_warnings
+
+
+# ── Storage sanitizer (PII masking before DB write) ──────────────────────────
+
+# Patterns to redact from prompt text before storing in DB.
+# These replace matches with a [REDACTED-<TYPE>] placeholder.
+_PII_PATTERNS: list[tuple[str, re.Pattern, str]] = [
+    ("SSN",         re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),                        "[REDACTED-SSN]"),
+    ("CARD",        re.compile(r"\b(?:\d[ -]?){13,16}\b"),                       "[REDACTED-CARD]"),
+    ("EMAIL",       re.compile(r"\b[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}\b"), "[REDACTED-EMAIL]"),
+    ("PASSWORD",    re.compile(r"\b(?:password|passwd|pwd)\s*[:=]\s*\S+", re.I), "[REDACTED-PASSWORD]"),
+]
+
+MAX_STORED_PROMPT_CHARS = 16_000
+"""Hard cap for stored prompt text to avoid bloating the DB."""
+
+
+def sanitize_for_storage(text: str) -> str:
+    """Mask PII before storing prompt text in the database.
+
+    Applies regex-based redaction for common PII types.
+    Truncates to MAX_STORED_PROMPT_CHARS.
+    Never raises — returns best-effort result.
+    """
+    if not text:
+        return ""
+    for _label, pattern, replacement in _PII_PATTERNS:
+        text = pattern.sub(replacement, text)
+    return text[:MAX_STORED_PROMPT_CHARS]

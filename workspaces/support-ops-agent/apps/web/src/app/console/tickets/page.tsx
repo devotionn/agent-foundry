@@ -8,14 +8,14 @@ import { ticketApi, type Ticket, type TicketStatus } from '@/lib/api'
 // ── Constants ─────────────────────────────────────────────
 
 const STATUS_OPTIONS: { value: TicketStatus | ''; label: string }[] = [
-  { value: '',               label: 'All' },
-  { value: 'OPEN',           label: 'Open' },
-  { value: 'CLASSIFYING',    label: 'Classifying' },
-  { value: 'PENDING_REVIEW', label: 'Pending Review' },
-  { value: 'AUTO_DRAFT',     label: 'Auto Draft' },
-  { value: 'APPROVED',       label: 'Approved' },
-  { value: 'ESCALATED',      label: 'Escalated' },
-  { value: 'RESOLVED',       label: 'Resolved' },
+  { value: '',               label: '全部' },
+  { value: 'OPEN',           label: '待处理' },
+  { value: 'CLASSIFYING',    label: '分类中' },
+  { value: 'PENDING_REVIEW', label: '待审核' },
+  { value: 'AUTO_DRAFT',     label: '自动起草' },
+  { value: 'APPROVED',       label: '已通过' },
+  { value: 'ESCALATED',      label: '已升级' },
+  { value: 'RESOLVED',       label: '已解决' },
 ]
 
 // ── Helpers ───────────────────────────────────────────────
@@ -54,11 +54,11 @@ function priorityTextClass(p?: string | null): string {
 function timeAgo(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime()
   const m = Math.floor(diff / 60000)
-  if (m < 1)  return 'just now'
-  if (m < 60) return `${m}m ago`
+  if (m < 1)  return '刚刚'
+  if (m < 60) return `${m}分钟前`
   const h = Math.floor(m / 60)
-  if (h < 24) return `${h}h ago`
-  return `${Math.floor(h / 24)}d ago`
+  if (h < 24) return `${h}小时前`
+  return `${Math.floor(h / 24)}天前`
 }
 
 // ── Skeleton ──────────────────────────────────────────────
@@ -123,10 +123,10 @@ export default function TicketQueuePage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-text-primary">Ticket Queue</h1>
+          <h1 className="text-lg font-semibold text-text-primary">工单队列</h1>
           <p className="text-sm text-text-muted mt-0.5">
-            {loading ? 'Loading…' : `${total} ticket${total !== 1 ? 's' : ''}`}
-            {statusFilter ? ` · filtered by ${statusFilter.replace('_', ' ')}` : ''}
+            {loading ? '加载中…' : `共 ${total} 条工单`}
+            {statusFilter ? ` · 已筛选：${statusFilter.replace('_', ' ')}` : ''}
           </p>
         </div>
       </div>
@@ -140,7 +140,7 @@ export default function TicketQueuePage() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search subject, email or ID…"
+            placeholder="搜索主题、邮箎或ID…"
             className="input w-full pl-8 py-1.5 text-sm"
           />
         </div>
@@ -176,7 +176,7 @@ export default function TicketQueuePage() {
           style={{ borderColor: 'hsl(var(--danger) / 0.3)', background: 'hsl(var(--danger) / 0.06)' }}>
           <AlertTriangle className="h-4 w-4 flex-shrink-0" style={{ color: 'hsl(var(--danger))' }} />
           <span style={{ color: 'hsl(var(--danger))' }}>{error}</span>
-          <button onClick={load} className="ml-auto text-xs btn-ghost py-0.5">Retry</button>
+          <button onClick={load} className="ml-auto text-xs btn-ghost py-0.5">重试</button>
         </div>
       )}
 
@@ -188,11 +188,11 @@ export default function TicketQueuePage() {
               <tr>
                 <th className="pl-0.5 pr-2 py-2.5 w-2" />
                 <th className="pl-4">ID</th>
-                <th>Subject</th>
-                <th>Status</th>
-                <th>Priority</th>
-                <th>Category</th>
-                <th>Updated</th>
+                <th>主题</th>
+                <th>状态</th>
+                <th>优先级</th>
+                <th>分类</th>
+                <th>更新时间</th>
               </tr>
             </thead>
             <tbody>
@@ -206,12 +206,12 @@ export default function TicketQueuePage() {
                         <Inbox className="h-5 w-5" />
                       </div>
                       <p className="text-sm text-text-muted">
-                        {search ? `No tickets matching "${search}"` : 'No tickets in this view'}
+                        {search ? `无匹配工单"​${search}"​` : '当前视图暂无工单'}
                       </p>
                       {statusFilter && (
                         <button onClick={() => { setStatusFilter(''); setSearch('') }}
                           className="text-xs text-brand hover:underline">
-                          Clear filters
+                          清除筛选
                         </button>
                       )}
                     </div>
@@ -263,7 +263,7 @@ export default function TicketQueuePage() {
           <div className="flex items-center justify-between gap-2 px-4 py-3 border-t text-sm flex-shrink-0"
             style={{ borderColor: 'hsl(var(--border))' }}>
             <span className="text-xs text-text-muted">
-              Showing {offset + 1}–{Math.min(offset + limit, total)} of {total}
+              显示第 {offset + 1}–{Math.min(offset + limit, total)} 条，共 {total} 条
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -271,7 +271,7 @@ export default function TicketQueuePage() {
                 onClick={() => setOffset(Math.max(0, offset - limit))}
                 className="btn-ghost py-1 px-2 text-xs disabled:opacity-30"
               >
-                ← Prev
+                ← 上一页
               </button>
               <span className="text-xs text-text-muted px-1">{currentPage} / {totalPages}</span>
               <button
@@ -279,7 +279,7 @@ export default function TicketQueuePage() {
                 onClick={() => setOffset(offset + limit)}
                 className="btn-ghost py-1 px-2 text-xs disabled:opacity-30"
               >
-                Next →
+                下一页 →
               </button>
             </div>
           </div>

@@ -4,6 +4,8 @@ Phase 3: real implementation.
 """
 from __future__ import annotations
 
+import json as _json
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,6 +20,73 @@ from models.ticket import Ticket
 router = APIRouter()
 
 
+def _parse_json_field(raw: str | None) -> dict | list | None:
+    """Safely parse a JSON Text column; returns None on any failure."""
+    if not raw:
+        return None
+    try:
+        return _json.loads(raw)
+    except Exception:
+        return None
+
+
+def _step_to_dict(step: AgentStep, *, include_full_prompt: bool) -> dict:
+    """Serialise an AgentStep to the timeline/governance dict.
+
+    include_full_prompt controls whether the full_prompt field is exposed.
+    When store_full_prompt is disabled the caller passes False and the field
+    is *never* returned regardless of what is stored in the DB.
+    """
+    output_summary = _parse_json_field(step.output_summary) or {}
+    input_summary  = _parse_json_field(step.input_summary)  or {}
+
+    d: dict = {
+        "type": "agent_step",
+        "run_id": step.run_id,
+        "node_name": step.node_name,
+        "sequence_order": step.sequence_order,
+        "duration_ms": step.duration_ms,
+        # ── LLM governance ─────────────────────────────────
+        "llm_model": step.llm_model,
+        "prompt_tokens": step.prompt_tokens,
+        "completion_tokens": step.completion_tokens,
+        "prompt_version": step.prompt_version,
+        "temperature": step.temperature,
+        "max_tokens": step.max_tokens,
+        # ── Error info ───────────────────────────────────────
+        "error": step.error,
+        "error_type": step.error_type,
+        # ── Summaries ────────────────────────────────────────
+        "input_summary": input_summary,
+        "output_summary": output_summary,
+        # ── Timestamp ────────────────────────────────────────
+        "created_at": step.started_at.isoformat() if step.started_at else None,
+    }
+
+    # Structured retrieval trace — only present for retrieve_knowledge steps.
+    # Reading from output_summary["top_rerank"] provides the top-2 scored chunks
+    # already stored there; the full pass trace is in state["retrieval_trace"] and
+    # also stored in output_summary for the retrieve_knowledge node.
+    if step.node_name == "retrieve_knowledge":
+        top_chunks = output_summary.get("top_rerank") or []
+        d["retrieval_step"] = {
+            "chunks_returned": output_summary.get("chunks_returned", 0),
+            "top_chunks": top_chunks,
+            "query": input_summary.get("query", ""),
+            "domain": input_summary.get("domain"),
+            "is_rewrite": input_summary.get("is_rewrite", False),
+        }
+
+    # full_prompt: only exposed when store_full_prompt is enabled.
+    # (already sanitized by _capture_full_prompt at write time)
+    if include_full_prompt:
+        d["full_prompt"] = step.full_prompt
+    else:
+        d["full_prompt"] = None
+
+    return d
+
+
 @router.get("/traces/{ticket_id}")
 async def get_trace(
     ticket_id: str,
@@ -27,9 +96,13 @@ async def get_trace(
     """
     Return a unified timeline for a ticket, combining:
     - Audit events (TICKET_CREATED, AGENT_RUN_COMPLETED, TICKET_REVIEWED, etc.)
-    - Agent pipeline steps (node-level execution records)
+    - Agent pipeline steps with per-node governance (model, tokens, prompt_version,
+      temperature, max_tokens, error_type, structured retrieval trace)
     - Drafts with citations
     - Review decisions
+
+    The full_prompt field is only populated when STORE_FULL_PROMPT=true; it is
+    set to null otherwise — even if data exists in the database.
 
     Items are sorted chronologically.
     """
@@ -40,6 +113,14 @@ async def get_trace(
             status_code=404,
             detail={"error": "NOT_FOUND", "message": f"Ticket {ticket_id} not found"},
         )
+
+    # Read store_full_prompt from settings (never from request — security boundary)
+    store_full_prompt = False
+    try:
+        from config import get_settings
+        store_full_prompt = get_settings().store_full_prompt
+    except Exception:
+        pass
 
     # Audit events
     ae_result = await db.execute(
@@ -97,26 +178,7 @@ async def get_trace(
         })
 
     for step in all_steps:
-        output_summary: dict = {}
-        try:
-            import json as _json
-            raw = step.output_summary
-            output_summary = _json.loads(raw) if raw else {}
-        except Exception:
-            pass
-        timeline.append({
-            "type": "agent_step",
-            "run_id": step.run_id,
-            "node_name": step.node_name,
-            "sequence_order": step.sequence_order,
-            "duration_ms": step.duration_ms,
-            "llm_model": step.llm_model,
-            "prompt_tokens": step.prompt_tokens,
-            "completion_tokens": step.completion_tokens,
-            "output_summary": output_summary,
-            "error": step.error,
-            "created_at": step.started_at.isoformat() if step.started_at else None,
-        })
+        timeline.append(_step_to_dict(step, include_full_prompt=store_full_prompt))
 
     # Sort by timestamp (None values sort last)
     timeline.sort(key=lambda x: x.get("created_at") or "9999")
@@ -133,6 +195,43 @@ async def get_trace(
             hitl_reason = detail.get("hitl_reason")
             break
 
+    # Build structured retrieval_trace from all retrieve_knowledge steps.
+    # Each pass (first / rewrite) produces one trace record stored in
+    # output_summary["top_rerank"]; we also surface the full pass record here.
+    retrieval_trace: list[dict] = []
+    for step in all_steps:
+        if step.node_name == "retrieve_knowledge":
+            output_summary = _parse_json_field(step.output_summary) or {}
+            input_summary  = _parse_json_field(step.input_summary)  or {}
+            retrieval_trace.append({
+                "run_id": step.run_id,
+                "pass": "rewrite" if input_summary.get("is_rewrite") else "first",
+                "query": input_summary.get("query", ""),
+                "domain": input_summary.get("domain"),
+                "n_returned": output_summary.get("chunks_returned", 0),
+                "top_chunks": output_summary.get("top_rerank") or [],
+                "duration_ms": step.duration_ms,
+            })
+
+    # Per-step governance summary (for dashboard / debugging without parsing timeline)
+    steps_governance = [
+        {
+            "run_id": s.run_id,
+            "node_name": s.node_name,
+            "sequence_order": s.sequence_order,
+            "llm_model": s.llm_model,
+            "prompt_version": s.prompt_version,
+            "temperature": s.temperature,
+            "max_tokens": s.max_tokens,
+            "prompt_tokens": s.prompt_tokens,
+            "completion_tokens": s.completion_tokens,
+            "duration_ms": s.duration_ms,
+            "error_type": s.error_type,
+            "has_error": bool(s.error),
+        }
+        for s in all_steps
+    ]
+
     return {
         "ticket_id": ticket_id,
         "ticket_status": ticket.status,
@@ -140,6 +239,9 @@ async def get_trace(
         "risk_flags": risk_flags,
         "policy_flags": policy_flags,
         "hitl_reason": hitl_reason,
+        "retrieval_trace": retrieval_trace,
+        "steps_governance": steps_governance,
+        "store_full_prompt_enabled": store_full_prompt,
         "timeline": timeline,
         "runs": [
             {
@@ -171,6 +273,8 @@ async def get_trace(
                 "reviewer_actor": r.reviewer_actor,
                 "final_reply": r.final_reply,
                 "reject_reason": r.reject_reason,
+                "resume_from": getattr(r, "resume_from", None),
+                "operator_hint": getattr(r, "operator_hint", None),
                 "escalate_to": r.escalate_to,
                 "escalate_reason": r.escalate_reason,
                 "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,
@@ -178,6 +282,7 @@ async def get_trace(
             for r in reviews
         ],
     }
+
 
 
 @router.get("/traces/{ticket_id}/review")
@@ -236,6 +341,8 @@ async def get_review_trace(
                 "reviewer_actor": r.reviewer_actor,
                 "final_reply": r.final_reply,
                 "reject_reason": r.reject_reason,
+                "resume_from": getattr(r, "resume_from", None),
+                "operator_hint": getattr(r, "operator_hint", None),
                 "escalate_to": r.escalate_to,
                 "escalate_reason": r.escalate_reason,
                 "reviewed_at": r.reviewed_at.isoformat() if r.reviewed_at else None,

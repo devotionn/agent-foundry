@@ -65,6 +65,15 @@ class EvalResult(Base):
     operator_action: Mapped[str | None] = mapped_column(String(16), nullable=True)
     operator_edited: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
+    # Governance dimensions (Phase 6) — queryable for regression analysis
+    prompt_version: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    model_name: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    temperature: Mapped[float | None] = mapped_column(Float, nullable=True)
+    max_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    total_duration_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    llm_call_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    schema_error_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_now, index=True
     )

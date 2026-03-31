@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -10,107 +10,228 @@ import {
   ClipboardList,
   Zap,
   Settings,
-  Activity,
 } from 'lucide-react'
 
-type NavItem = {
-  href: string
-  icon: React.ElementType
-  label: string
-  badge?: string
-}
+type NavItem  = { href: string; icon: React.ElementType; label: string; badge?: number }
+type NavGroup = { label?: string; items: NavItem[] }
 
-type NavGroup = {
-  label?: string
-  items: NavItem[]
-}
-
-const NAV_GROUPS: NavGroup[] = [
+const NAV: NavGroup[] = [
   {
     items: [
-      { href: '/console',         icon: LayoutDashboard, label: 'Dashboard' },
-      { href: '/console/tickets', icon: Inbox,           label: 'Tickets' },
+      { href: '/console',         icon: LayoutDashboard, label: '仪表盘' },
+      { href: '/console/tickets', icon: Inbox,           label: '工单'   },
     ],
   },
   {
-    label: 'Knowledge',
+    label: '知识库',
     items: [
-      { href: '/console/knowledge', icon: BookOpen, label: 'Knowledge Base' },
+      { href: '/console/knowledge', icon: BookOpen, label: '知识库' },
     ],
   },
   {
-    label: 'Quality',
+    label: '质量管控',
     items: [
-      { href: '/console/eval',  icon: BarChart2,    label: 'Eval' },
-      { href: '/console/audit', icon: ClipboardList, label: 'Audit Log' },
+      { href: '/console/eval',  icon: BarChart2,    label: '评测'      },
+      { href: '/console/audit', icon: ClipboardList, label: '审计日志' },
     ],
   },
 ]
+
+/* ── colour tokens as JS so we can use them in inline-style without
+   Tailwind purging dynamic colour strings ── */
+const T = {
+  brand:   'hsl(223 72% 56%)',
+  surface0:'hsl(0 0% 8%)',
+  surface1:'hsl(0 0% 11%)',
+  hover:   'hsl(0 0% 13%)',
+  border:  'hsl(0 0% 14%)',
+  txtPrimary:   'hsl(35 8% 91%)',
+  txtSecondary: 'hsl(35 5% 63%)',
+  txtMuted:     'hsl(35 3% 44%)',
+  txtDisabled:  'hsl(35 2% 28%)',
+  success: 'hsl(142 48% 42%)',
+  danger:  'hsl(0 64% 52%)',
+}
 
 export default function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <aside className="flex w-56 flex-col border-r bg-surface-0" style={{ borderColor: 'hsl(var(--border))' }}>
-      {/* Logo / Product name */}
-      <div className="flex items-center gap-2.5 px-4 h-12 border-b flex-shrink-0" style={{ borderColor: 'hsl(var(--border))' }}>
-        <div className="w-6 h-6 rounded-md bg-brand flex items-center justify-center flex-shrink-0">
-          <Zap className="h-3.5 w-3.5 text-white" />
+    <aside
+      style={{
+        width: '216px',
+        flexShrink: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        background: T.surface0,
+        borderRight: `1px solid ${T.border}`,
+        height: '100vh',
+      }}
+    >
+      {/* ── Logo mark ── */}
+      <div
+        style={{
+          height: '48px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '0 16px',
+          borderBottom: `1px solid ${T.border}`,
+          flexShrink: 0,
+        }}
+      >
+        {/* Bauhaus logo: perfect square, brand colour, lightning glyph */}
+        <div
+          style={{
+            width: '24px',
+            height: '24px',
+            background: T.brand,
+            borderRadius: '0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <Zap style={{ width: '13px', height: '13px', color: '#fff', strokeWidth: 2.5 }} />
         </div>
+
         <div>
-          <p className="text-sm font-semibold text-text-primary leading-none">Support Ops</p>
-          <p className="text-2xs text-text-muted leading-none mt-0.5">Console</p>
+          <p style={{ fontSize: '0.875rem', fontWeight: 700, color: T.txtPrimary, letterSpacing: '-0.02em', lineHeight: 1.1 }}>
+            客服运营
+          </p>
+          <p style={{ fontSize: '0.5625rem', fontWeight: 700, color: T.txtDisabled, letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1, marginTop: '3px' }}>
+            控制台
+          </p>
         </div>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 overflow-auto py-3 px-2 space-y-4">
-        {NAV_GROUPS.map((group, gi) => (
-          <div key={gi}>
+      {/* ── Navigation ── */}
+      <nav style={{ flex: 1, overflow: 'auto', padding: '8px 0' }}>
+        {NAV.map((group, gi) => (
+          <div key={gi} style={{ marginBottom: '8px' }}>
             {group.label && (
-              <p className="section-label px-3 mb-1.5">{group.label}</p>
+              <div style={{
+                padding: '12px 16px 4px',
+                fontSize: '0.5rem',
+                fontWeight: 800,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: T.txtDisabled,
+              }}>
+                {group.label}
+              </div>
             )}
-            <div className="space-y-0.5">
-              {group.items.map(({ href, icon: Icon, label, badge }) => {
-                const active = pathname === href || (href !== '/console' && pathname.startsWith(href + '/'))
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    className={`flex items-center justify-between gap-2.5 rounded-md px-3 py-2 text-sm transition-colors ${
-                      active
-                        ? 'font-medium'
-                        : 'text-text-secondary hover:text-text-primary'
-                    }`}
-                    style={active ? {
-                      background: 'hsl(var(--brand) / 0.1)',
-                      color: 'hsl(var(--brand))',
-                    } : undefined}
-                  >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <Icon className="h-4 w-4 flex-shrink-0" />
-                      <span className="truncate">{label}</span>
+
+            {group.items.map(({ href, icon: Icon, label, badge }) => {
+              const active = pathname === href || (href !== '/console' && pathname.startsWith(href + '/'))
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    /* 13px left padding = 16 – 3 (width of border) so text aligns */
+                    padding: '8px 16px 8px 13px',
+                    fontSize: '0.8125rem',
+                    fontWeight: active ? 600 : 400,
+                    color: active ? T.txtPrimary : T.txtSecondary,
+                    background: active ? T.surface1 : 'transparent',
+                    /* Bauhaus: geometric left-accent bar instead of rounded pill */
+                    borderLeft: `3px solid ${active ? T.brand : 'transparent'}`,
+                    transition: 'background 0.1s, color 0.1s',
+                    textDecoration: 'none',
+                  }}
+                >
+                  <Icon
+                    style={{
+                      width: '15px',
+                      height: '15px',
+                      flexShrink: 0,
+                      color: active ? T.brand : T.txtMuted,
+                      strokeWidth: active ? 2.2 : 1.8,
+                    }}
+                  />
+                  <span style={{ flex: 1, letterSpacing: '-0.01em' }}>{label}</span>
+                  {badge !== undefined && (
+                    <span style={{
+                      background: T.danger,
+                      color: '#fff',
+                      fontSize: '0.5rem',
+                      fontWeight: 800,
+                      padding: '1px 5px',
+                      borderRadius: '2px',
+                      fontVariantNumeric: 'tabular-nums',
+                      letterSpacing: '0',
+                      minWidth: '16px',
+                      textAlign: 'center',
+                    }}>
+                      {badge}
                     </span>
-                    {badge && (
-                      <span className="flex-shrink-0 text-2xs px-1.5 py-0.5 rounded-full font-medium"
-                        style={{ background: 'hsl(var(--warning) / 0.15)', color: 'hsl(var(--warning))' }}>
-                        {badge}
-                      </span>
-                    )}
-                  </Link>
-                )
-              })}
-            </div>
+                  )}
+                </Link>
+              )
+            })}
           </div>
         ))}
       </nav>
 
-      {/* Footer */}
-      <div className="px-2 pb-3 border-t pt-3 flex-shrink-0" style={{ borderColor: 'hsl(var(--border))' }}>
-        <button className="flex items-center gap-2.5 w-full rounded-md px-3 py-2 text-sm text-text-secondary hover:text-text-primary transition-colors hover:bg-surface-hover">
-          <Settings className="h-4 w-4 flex-shrink-0" />
+      {/* ── Footer ── */}
+      <div style={{ borderTop: `1px solid ${T.border}`, flexShrink: 0 }}>
+        {/* Settings row */}
+        <button
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            width: '100%',
+            padding: '9px 16px 9px 13px',
+            fontSize: '0.8125rem',
+            fontWeight: 400,
+            color: T.txtSecondary,
+            background: 'transparent',
+            border: 'none',
+            borderLeft: '3px solid transparent',
+            cursor: 'pointer',
+            fontFamily: 'inherit',
+            transition: 'background 0.1s, color 0.1s',
+          }}
+          onMouseEnter={e => {
+            (e.currentTarget as HTMLButtonElement).style.background = T.hover
+            ;(e.currentTarget as HTMLButtonElement).style.color = T.txtPrimary
+          }}
+          onMouseLeave={e => {
+            (e.currentTarget as HTMLButtonElement).style.background = 'transparent'
+            ;(e.currentTarget as HTMLButtonElement).style.color = T.txtSecondary
+          }}
+        >
+          <Settings style={{ width: '15px', height: '15px', flexShrink: 0, strokeWidth: 1.8 }} />
           <span>Settings</span>
         </button>
+
+        {/* Version + status strip */}
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          padding: '8px 16px',
+          borderTop: `1px solid ${T.border}`,
+        }}>
+          {/* Square status dot */}
+          <div style={{ width: '6px', height: '6px', borderRadius: '0', background: T.success, flexShrink: 0 }} />
+          <span style={{
+            fontSize: '0.5625rem',
+            fontWeight: 700,
+            letterSpacing: '0.1em',
+            textTransform: 'uppercase',
+            color: T.txtDisabled,
+            fontFamily: "'IBM Plex Mono', monospace",
+          }}>
+            v0.1.0
+          </span>
+        </div>
       </div>
     </aside>
   )

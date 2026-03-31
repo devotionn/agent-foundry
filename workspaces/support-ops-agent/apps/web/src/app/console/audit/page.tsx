@@ -45,7 +45,7 @@ export default function AuditLogPage() {
       })
       setData(result)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load audit log')
+      setError(e instanceof Error ? e.message : '加载审计日志失败')
     } finally {
       setLoading(false)
     }
@@ -64,56 +64,56 @@ export default function AuditLogPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold text-text-primary">Audit Log</h1>
-          <p className="text-sm text-text-muted mt-1">Append-only record of all system actions</p>
+          <h1 className="text-2xl font-semibold text-text-primary">审计日志</h1>
+          <p className="text-sm text-text-muted mt-1">系统操作的仅附加记录</p>
         </div>
         <button onClick={() => { setOffset(0); load() }} className="btn-ghost text-sm px-3 py-1.5">
-          ↻ Refresh
+          ↻ 刷新
         </button>
       </div>
 
       {/* Filters */}
       <form onSubmit={handleSearch} className="panel p-4 flex gap-3 flex-wrap items-end">
         <div>
-          <label className="text-xs text-text-muted block mb-1">Ticket ID</label>
+          <label className="text-xs text-text-muted block mb-1">工单 ID</label>
           <input
             className="input w-40"
             value={ticketId}
             onChange={(e) => setTicketId(e.target.value)}
-            placeholder="uuid prefix…"
+            placeholder="uuid 前缀…"
           />
         </div>
         <div>
-          <label className="text-xs text-text-muted block mb-1">Action</label>
+          <label className="text-xs text-text-muted block mb-1">操作</label>
           <select
             className="input w-48"
             value={actionFilter}
             onChange={(e) => setActionFilter(e.target.value)}
           >
-            <option value="">All actions</option>
+            <option value="">全部操作</option>
             {['TICKET_CREATED','TICKET_STATUS_CHANGED','AGENT_RUN_TRIGGERED','AGENT_RUN_COMPLETED','TICKET_REVIEWED'].map((a) => (
               <option key={a} value={a}>{a}</option>
             ))}
           </select>
         </div>
         <div>
-          <label className="text-xs text-text-muted block mb-1">Actor</label>
+          <label className="text-xs text-text-muted block mb-1">操作者</label>
           <input
             className="input w-32"
             value={actorFilter}
             onChange={(e) => setActorFilter(e.target.value)}
-            placeholder="filter…"
+            placeholder="筛选…"
           />
         </div>
         <button type="submit" className="btn-primary text-sm px-4 py-1.5">
-          Search
+          搜索
         </button>
         <button
           type="button"
           onClick={() => { setTicketId(''); setActionFilter(''); setActorFilter(''); setOffset(0) }}
           className="btn-ghost text-sm px-3 py-1.5"
         >
-          Clear
+          清空
         </button>
       </form>
 
@@ -121,7 +121,7 @@ export default function AuditLogPage() {
       {loading && (
         <div className="panel overflow-hidden">
           <table className="data-table">
-            <thead><tr><th>Action</th><th>Actor</th><th>Ticket</th><th>Time</th><th /></tr></thead>
+            <thead><tr><th>操作</th><th>操作者</th><th>工单</th><th>时间</th><th /></tr></thead>
             <tbody>
               {[0,1,2,3,4,5].map(i => (
                 <tr key={i}>
@@ -139,7 +139,7 @@ export default function AuditLogPage() {
       {error && (
         <div className="panel p-4 flex items-center gap-3">
           <p className="text-sm" style={{ color: 'hsl(var(--danger))' }}>{error}</p>
-          <button onClick={load} className="ml-auto btn-ghost text-xs">Retry</button>
+          <button onClick={load} className="ml-auto btn-ghost text-xs">重试</button>
         </div>
       )}
       {data && (
@@ -148,10 +148,10 @@ export default function AuditLogPage() {
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Action</th>
-                  <th>Actor</th>
-                  <th>Ticket</th>
-                  <th>Time</th>
+                  <th>操作</th>
+                  <th>操作者</th>
+                  <th>工单</th>
+                  <th>时间</th>
                   <th className="w-10" />
                 </tr>
               </thead>
@@ -160,8 +160,8 @@ export default function AuditLogPage() {
                   <tr>
                     <td colSpan={5} className="px-4 py-10 text-center">
                       <div className="empty-state">
-                        <p className="text-sm text-text-muted">No audit events found</p>
-                        <p className="text-xs text-text-disabled mt-1">Try adjusting your filters</p>
+                        <p className="text-sm text-text-muted">暂无审计事件</p>
+                        <p className="text-xs text-text-disabled mt-1">尝试调整筛选条件</p>
                       </div>
                     </td>
                   </tr>

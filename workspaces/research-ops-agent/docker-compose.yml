@@ -1,0 +1,101 @@
+# Research Ops Agent — full stack compose file.
+#
+# Quick start:
+#   cp .env.example .env          # edit LLM keys if using a real model
+#   docker compose up -d          # starts postgres + migrate + api + worker
+#   docker compose logs -f api    # tail API logs
+#
+# Services:
+#   postgres  — Postgres 16 database (port 5434 on host)
+#   migrate   — one-off container: runs `alembic upgrade head` then exits
+#   api       — FastAPI service (port 8010 on host)
+#   worker    — background job worker
+#
+# The `api` and `worker` services both depend on `migrate` completing
+# successfully, so schema is always up to date before traffic arrives.
+#
+# To run only the DB (e.g. while developing locally with uvicorn):
+#   docker compose up -d postgres
+#   python scripts/db.py upgrade
+
+services:
+  # ── Postgres ────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: research-ops-postgres
+    environment:
+      POSTGRES_DB: research_ops
+      POSTGRES_USER: research_ops
+      POSTGRES_PASSWORD: research_ops
+    ports:
+      - "5434:5432"
+    volumes:
+      - research_ops_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U research_ops -d research_ops"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── Migrate (one-off) ────────────────────────────────────────────────────────
+  # Runs `alembic upgrade head` against Postgres then exits.
+  # api and worker wait for this to succeed before starting.
+  migrate:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: research-ops-api
+    container_name: research-ops-migrate
+    command: python scripts/db.py upgrade
+    environment:
+      DATABASE_URL: postgresql+asyncpg://research_ops:research_ops@postgres:5432/research_ops
+      CREATE_DB_ON_STARTUP: "false"
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  # ── API ──────────────────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: research-ops-api
+    container_name: research-ops-api
+    working_dir: /app/apps/api
+    command: uvicorn main:app --host 0.0.0.0 --port 8010
+    ports:
+      - "8010:8010"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://research_ops:research_ops@postgres:5432/research_ops
+      CREATE_DB_ON_STARTUP: "false"
+    env_file:
+      - .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # ── Worker ───────────────────────────────────────────────────────────────────
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: research-ops-api
+    container_name: research-ops-worker
+    working_dir: /app/apps/worker
+    command: python worker.py
+    environment:
+      DATABASE_URL: postgresql+asyncpg://research_ops:research_ops@postgres:5432/research_ops
+      CREATE_DB_ON_STARTUP: "false"
+    env_file:
+      - .env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  research_ops_pg:

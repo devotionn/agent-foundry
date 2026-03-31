@@ -139,3 +139,99 @@ async def test_step_logs_have_sequence_order():
     }
     for sl in step_logs:
         assert sl.node_name in known_nodes, f"Unknown node in step_logs: {sl.node_name!r}"
+
+
+# ── Partial resume smoke tests ────────────────────────────────────────────────
+
+@pytest.mark.asyncio
+async def test_draft_only_resume_skips_retrieval_nodes():
+    """draft_response resume: when graded_chunks are pre-populated, the pipeline must skip
+    retrieve_knowledge and grade_retrieval (observable via step_logs)."""
+    from agent.state import GradedChunk
+
+    # Simulate restored graded evidence from a previous run
+    previous_evidence = [
+        GradedChunk(
+            chunk_id="chunk-prev-1",
+            content="Refund policy: items may be returned within 30 days.",
+            source="billing-faq",
+            similarity=0.82,
+            relevance_score=0.82,
+            relevance_reason="restored from previous graded citations",
+            citation_label="1",
+            excerpt="Refund policy: items may be returned within 30 days.",
+        )
+    ]
+
+    initial = build_initial_state(
+        ticket_id="t-resume-draft-001",
+        run_id="run-resume-draft-001",
+        subject="Refund request",
+        body="Please refund my order.",
+        customer_email="resume@test.com",
+        reject_context={"resume_from": "draft_response", "operator_hint": "Be concise"},
+        graded_chunks_init=previous_evidence,
+    )
+
+    final = await workflow.ainvoke(initial)
+
+    node_names = {sl.node_name for sl in (final.get("step_logs") or [])}
+    # Must NOT have run the retrieval steps (skipped via conditional routing)
+    assert "retrieve_knowledge" not in node_names, (
+        "draft_response resume must skip retrieve_knowledge"
+    )
+    assert "grade_retrieval" not in node_names, (
+        "draft_response resume must skip grade_retrieval"
+    )
+    # Must have run draft_response
+    assert "draft_response" in node_names, "draft_response must still run"
+    # graded_chunks must be preserved (the restored evidence)
+    assert len(final.get("graded_chunks") or []) >= 1
+
+
+@pytest.mark.asyncio
+async def test_rewrite_resume_forces_rewrite_on_first_pass():
+    """rewrite_query_if_needed resume: pipeline must include a rewrite step even when
+    first-pass retrieval quality would normally be 'ok'."""
+    initial = build_initial_state(
+        ticket_id="t-resume-rewrite-001",
+        run_id="run-resume-rewrite-001",
+        subject="Billing question",
+        body="I was charged twice this month.",
+        customer_email="rewrite@test.com",
+        reject_context={
+            "resume_from": "rewrite_query_if_needed",
+            "operator_hint": "Focus on duplicate charge scenario",
+        },
+    )
+
+    final = await workflow.ainvoke(initial)
+
+    node_names = [sl.node_name for sl in (final.get("step_logs") or [])]
+    # rewrite_query_if_needed must have run (forced on first pass by _should_rewrite)
+    assert "rewrite_query_if_needed" in node_names, (
+        "rewrite_query_if_needed resume must always include a rewrite step"
+    )
+    # operator_hint must be reflected in state
+    assert final.get("operator_hint") == "Focus on duplicate charge scenario"
+
+
+@pytest.mark.asyncio
+async def test_retrieve_knowledge_resume_does_full_run():
+    """retrieve_knowledge resume: pipeline runs the full retrieve → grade → draft path."""
+    initial = build_initial_state(
+        ticket_id="t-resume-retrieve-001",
+        run_id="run-resume-retrieve-001",
+        subject="Technical support",
+        body="My device won't turn on.",
+        customer_email="fullrun@test.com",
+        reject_context={"resume_from": "retrieve_knowledge", "operator_hint": ""},
+    )
+
+    final = await workflow.ainvoke(initial)
+
+    node_names = {sl.node_name for sl in (final.get("step_logs") or [])}
+    # Full retrieval path must run
+    assert "retrieve_knowledge" in node_names
+    assert "grade_retrieval" in node_names
+    assert "draft_response" in node_names

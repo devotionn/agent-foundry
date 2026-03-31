@@ -16,6 +16,7 @@ These are not small lesson demos. Each workspace is intended to be a real projec
 | --- | --- | --- |
 | [`smart-doc-agent`](./smart-doc-agent/README.md) | Active | Document QA, retrieval, grounded answers, and citation-aware RAG |
 | [`support-ops-agent`](./support-ops-agent/README.md) | Active | Support ticket operations, HITL review flows, audit trail, and operator console |
+| [`research-ops-agent`](./research-ops-agent/README.md) | Scaffold | Research planning, multi-tool orchestration, evidence ledger, and report generation |
 
 ## Relationship to the Rest of the Repo
 

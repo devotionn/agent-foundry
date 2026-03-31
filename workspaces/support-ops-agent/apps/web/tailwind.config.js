@@ -40,15 +40,18 @@ module.exports = {
         'priority-urgent': 'hsl(var(--priority-urgent))',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        sans: ["'Space Grotesk'", 'Inter', 'system-ui', 'sans-serif'],
+        mono: ["'IBM Plex Mono'", "'JetBrains Mono'", 'Consolas', 'monospace'],
       },
+      /* Bauhaus geometry: right angles dominate, 2px only on micro-elements */
       borderRadius: {
-        DEFAULT: '6px',
-        sm: '4px',
-        md: '6px',
-        lg: '10px',
-        xl: '14px',
+        DEFAULT: '2px',
+        none:    '0px',
+        sm:      '2px',
+        md:      '2px',
+        lg:      '2px',
+        xl:      '2px',
+        full:    '9999px',
       },
       fontSize: {
         '2xs': ['0.625rem', { lineHeight: '1rem' }],

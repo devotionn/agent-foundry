@@ -5,7 +5,6 @@ Phase 3: PersistentClient for production, in-memory for tests.
 from __future__ import annotations
 
 import logging
-import os
 
 import chromadb
 from chromadb.config import Settings as ChromaSettings
@@ -16,10 +15,13 @@ _client: chromadb.ClientAPI | None = None
 
 
 def _is_test_env() -> bool:
-    """True when running under pytest / test DATABASE_URL."""
-    return os.getenv("TESTING", "") == "1" or os.getenv(
-        "DATABASE_URL", ""
-    ) == "sqlite+aiosqlite:///:memory:"
+    """True when running under pytest / in-memory database."""
+    try:
+        from config import get_settings
+        s = get_settings()
+        return s.testing or s.database_url == "sqlite+aiosqlite:///:memory:"
+    except Exception:
+        return False
 
 
 def get_client() -> chromadb.ClientAPI:
@@ -32,12 +34,10 @@ def get_client() -> chromadb.ClientAPI:
         _client = chromadb.Client()          # ephemeral in-memory
         log.debug("ChromaDB: in-memory (test mode)")
     else:
-        try:
-            from config import get_settings   # deferred to avoid circular import
-            path = get_settings().chroma_persist_dir
-        except Exception:
-            path = os.getenv("CHROMA_PATH", "./data/chroma")
+        from config import get_settings   # deferred to avoid circular import
+        path = get_settings().chroma_persist_dir
 
+        import os
         os.makedirs(path, exist_ok=True)
         _client = chromadb.PersistentClient(
             path=path,
@@ -52,11 +52,8 @@ def get_collection() -> chromadb.Collection:
     """Return the KB docs collection, creating it with cosine similarity if absent."""
     client = get_client()
 
-    try:
-        from config import get_settings
-        coll_name = get_settings().chroma_collection
-    except Exception:
-        coll_name = os.getenv("CHROMA_COLLECTION", "kb_docs")
+    from config import get_settings
+    coll_name = get_settings().chroma_collection
 
     return client.get_or_create_collection(
         name=coll_name,

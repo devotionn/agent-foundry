@@ -53,6 +53,22 @@ class Settings(BaseSettings):
     store_full_prompt: bool = False
     eval_mock_llm: bool = False
 
+    # ── Worker ────────────────────────────────────────────
+    worker_poll_interval: int = Field(5, ge=1, description="Seconds between idle worker polls")
+    worker_lease_seconds: int = Field(120, ge=10, description="Job lease duration in seconds")
+    worker_heartbeat_interval: int = Field(30, ge=5, description="Heartbeat interval in seconds")
+    worker_job_types: list[str] = ["AGENT_RUN", "INGEST"]
+
+    # ── Testing ───────────────────────────────────────────
+    # Set TESTING=1 in test environments.  Drives ChromaDB in-memory and other
+    # test-mode shortcuts.  Never set True in production.
+    testing: bool = False
+
+    # ── Retrieval tuning ──────────────────────────────────
+    retrieval_rrf_k: int = Field(60, ge=1, le=1000, description="Reciprocal Rank Fusion k")
+    retrieval_over_fetch: int = Field(3, ge=1, le=10, description="Overfetch multiplier before fusion")
+    retrieval_rerank_enabled: bool = True
+
     @field_validator("create_db_on_startup", mode="before")
     @classmethod
     def parse_create_db(cls, v) -> bool:
@@ -91,6 +107,22 @@ class Settings(BaseSettings):
         if upper not in valid:
             raise ValueError(f"log_level must be one of {valid}")
         return upper
+
+    @field_validator("testing", mode="before")
+    @classmethod
+    def parse_testing(cls, v) -> bool:
+        if isinstance(v, bool):
+            return v
+        if isinstance(v, str):
+            return v.lower() in ("1", "true", "yes", "on")
+        return bool(v)
+
+    @field_validator("worker_job_types", mode="before")
+    @classmethod
+    def parse_worker_job_types(cls, v):
+        if isinstance(v, str):
+            return [t.strip() for t in v.split(",") if t.strip()]
+        return v
 
 
 @lru_cache

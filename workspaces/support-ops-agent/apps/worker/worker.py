@@ -38,7 +38,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import platform
 import signal
 import sys
@@ -56,10 +55,12 @@ for _p in (str(API_DIR), str(PACKAGES_DIR)):
         sys.path.insert(0, _p)
 
 # ── config ────────────────────────────────────────────────
-POLL_INTERVAL = int(os.getenv("WORKER_POLL_INTERVAL", "5"))
-LEASE_SECONDS = int(os.getenv("WORKER_LEASE_SECONDS", "120"))
-HEARTBEAT_INTERVAL = int(os.getenv("WORKER_HEARTBEAT_INTERVAL", "30"))
-JOB_TYPES = ["AGENT_RUN", "INGEST"]
+from config import get_settings as _get_settings
+_ws = _get_settings()
+POLL_INTERVAL = _ws.worker_poll_interval
+LEASE_SECONDS = _ws.worker_lease_seconds
+HEARTBEAT_INTERVAL = _ws.worker_heartbeat_interval
+JOB_TYPES = _ws.worker_job_types
 
 log = logging.getLogger("worker")
 
@@ -168,7 +169,7 @@ async def _process_job(job, factory) -> None:
 
 async def main() -> None:
     logging.basicConfig(
-        level=os.getenv("LOG_LEVEL", "INFO"),
+        level=_get_settings().log_level,
         format="%(asctime)s %(levelname)-8s [%(name)s] %(message)s",
     )
 

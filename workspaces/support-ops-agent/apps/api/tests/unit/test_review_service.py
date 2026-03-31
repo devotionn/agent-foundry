@@ -280,6 +280,164 @@ async def test_approve_stale_version_raises_409(db_session):
     assert exc_info.value.detail["current_version"] == 5
 
 
+# ── Partial resume tests ──────────────────────────────────────────────────────
+
+@pytest.mark.asyncio
+async def test_reject_explicit_resume_from_persists(db_session):
+    """Explicit resume_from in payload must be stored verbatim in ticket.reject_context_json."""
+    import json
+
+    ticket = _make_ticket(db_session)
+    draft = _make_draft(db_session, ticket.id)
+    await db_session.flush()
+
+    svc = ReviewService(db_session)
+    await svc.submit(
+        ticket_id=ticket.id,
+        payload={
+            "action": "reject",
+            "draft_id": draft.id,
+            "version": ticket.version,
+            "reject_reason": "Wrong tone",
+            "resume_from": "retrieve_knowledge",
+        },
+        actor="operator:hal",
+    )
+
+    assert ticket.reject_context_json is not None
+    ctx = json.loads(ticket.reject_context_json)
+    assert ctx["resume_from"] == "retrieve_knowledge"
+    assert ctx["reject_reason"] == "Wrong tone"
+
+
+@pytest.mark.asyncio
+async def test_reject_operator_hint_persists(db_session):
+    """operator_hint must be stored in ticket.reject_context_json and in the TicketReview row."""
+    import json
+
+    ticket = _make_ticket(db_session)
+    draft = _make_draft(db_session, ticket.id)
+    await db_session.flush()
+
+    svc = ReviewService(db_session)
+    review = await svc.submit(
+        ticket_id=ticket.id,
+        payload={
+            "action": "reject",
+            "draft_id": draft.id,
+            "version": ticket.version,
+            "reject_reason": "Missing refund policy detail",
+            "resume_from": "draft_response",
+            "operator_hint": "Mention the 30-day refund window explicitly",
+        },
+        actor="operator:irene",
+    )
+
+    # review row carries operator_hint
+    assert review.operator_hint == "Mention the 30-day refund window explicitly"
+    assert review.resume_from == "draft_response"
+
+    # ticket.reject_context_json also carries it
+    ctx = json.loads(ticket.reject_context_json)
+    assert ctx["operator_hint"] == "Mention the 30-day refund window explicitly"
+    assert ctx["resume_from"] == "draft_response"
+
+
+@pytest.mark.asyncio
+async def test_reject_resume_from_defaults_to_draft_response(db_session):
+    """When resume_from is omitted, it defaults to 'draft_response'."""
+    import json
+
+    ticket = _make_ticket(db_session)
+    draft = _make_draft(db_session, ticket.id)
+    await db_session.flush()
+
+    svc = ReviewService(db_session)
+    await svc.submit(
+        ticket_id=ticket.id,
+        payload={
+            "action": "reject",
+            "draft_id": draft.id,
+            "version": ticket.version,
+            "reject_reason": "Poorly phrased",
+        },
+        actor="operator:jack",
+    )
+
+    ctx = json.loads(ticket.reject_context_json)
+    assert ctx["resume_from"] == "draft_response"
+
+
+@pytest.mark.asyncio
+async def test_reject_context_in_audit_detail(db_session):
+    """TICKET_REVIEWED audit event for a reject must include resume_from + operator_hint."""
+    from models.audit_event import AuditEvent
+    from sqlalchemy import select
+
+    ticket = _make_ticket(db_session)
+    draft = _make_draft(db_session, ticket.id)
+    await db_session.flush()
+
+    svc = ReviewService(db_session)
+    await svc.submit(
+        ticket_id=ticket.id,
+        payload={
+            "action": "reject",
+            "draft_id": draft.id,
+            "version": ticket.version,
+            "reject_reason": "Incomplete answer",
+            "resume_from": "rewrite_query_if_needed",
+            "operator_hint": "Focus on billing policy section",
+        },
+        actor="operator:kate",
+    )
+    await db_session.flush()
+
+    result = await db_session.execute(
+        select(AuditEvent)
+        .where(AuditEvent.ticket_id == ticket.id)
+        .where(AuditEvent.action == "TICKET_REVIEWED")
+    )
+    events = result.scalars().all()
+    assert len(events) == 1
+    import json as _json
+    raw = events[0].detail
+    detail = _json.loads(raw) if isinstance(raw, str) and raw else (raw or {})
+    assert detail.get("resume_from") == "rewrite_query_if_needed"
+    assert detail.get("operator_hint") == "Focus on billing policy section"
+    assert detail.get("reject_reason") == "Incomplete answer"
+
+
+@pytest.mark.asyncio
+async def test_stale_reject_after_approve_raises_409(db_session):
+    """Re-rejecting with an outdated version (e.g. another agent run bumped version) raises 409."""
+    from fastapi import HTTPException
+
+    ticket = _make_ticket(db_session)
+    draft = _make_draft(db_session, ticket.id)
+    await db_session.flush()
+
+    # Simulate ticket version advanced (e.g. agent re-run after prior review)
+    ticket.version = 3
+    await db_session.flush()
+
+    svc = ReviewService(db_session)
+    with pytest.raises(HTTPException) as exc_info:
+        await svc.submit(
+            ticket_id=ticket.id,
+            payload={
+                "action": "reject",
+                "draft_id": draft.id,
+                "version": 1,  # stale
+                "reject_reason": "Outdated attempt",
+                "resume_from": "draft_response",
+            },
+            actor="operator:leo",
+        )
+    assert exc_info.value.status_code == 409
+    assert exc_info.value.detail["error"] == "CONCURRENT_MODIFICATION"
+
+
 @pytest.mark.asyncio
 async def test_approve_writes_eval_operator_feedback(db_session):
     """After approve the EvalResult row for the run is updated with operator_action."""
