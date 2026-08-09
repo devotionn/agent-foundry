@@ -7,12 +7,26 @@ from dataclasses import dataclass
 
 
 def tokenize(text: str) -> list[str]:
-    return re.findall(r"[\w\u4e00-\u9fff]+", text.lower())
+    """Tokenize Latin/digit words and overlapping CJK bigrams.
+
+    This is deliberately lexical, not linguistic segmentation. CJK bigrams
+    preserve a little local shape without letting common single characters
+    dominate similarity, and avoid treating a whole sentence as one token.
+    """
+    tokens: list[str] = []
+    for part in re.findall(r"[a-z0-9_]+|[\u4e00-\u9fff]+", text.lower()):
+        if re.fullmatch(r"[\u4e00-\u9fff]+", part):
+            tokens.extend(
+                [part] if len(part) == 1 else [part[i : i + 2] for i in range(len(part) - 1)]
+            )
+        else:
+            tokens.append(part)
+    return tokens
 
 
 @dataclass
-class LocalEmbeddings:
-    """Simple offline embedding stand-in for tutorial demos and tests."""
+class LexicalVectorizer:
+    """TEACHING-ONLY bag-of-tokens vectorizer; it has no semantic understanding."""
 
     def encode(self, text: str) -> Counter[str]:
         return Counter(tokenize(text))
@@ -39,9 +53,9 @@ def rank_texts(
     records: list[dict[str, str | int]],
     *,
     top_k: int = 3,
-    embedding_model: LocalEmbeddings | None = None,
+    embedding_model: LexicalVectorizer | None = None,
 ) -> list[dict[str, str | int | float]]:
-    model = embedding_model or LocalEmbeddings()
+    model = embedding_model or LexicalVectorizer()
     ranked: list[dict[str, str | int | float]] = []
     for record in records:
         item = dict(record)
@@ -49,3 +63,8 @@ def rank_texts(
         ranked.append(item)
     ranked.sort(key=lambda item: float(item["score"]), reverse=True)
     return ranked[:top_k]
+
+
+# Backward-compatible course name. New explanations should prefer
+# LexicalVectorizer so learners do not confuse word overlap with embeddings.
+LocalEmbeddings = LexicalVectorizer

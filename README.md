@@ -28,6 +28,7 @@ This is an open-source AI agent engineering repository for structured learning, 
 | --- | --- |
 | `docs/` | Learning notes, roadmap, capstone docs, and reference material |
 | `projects/` | Phase-based tutorial units and progressively built examples |
+| `labs/` | Learner-owned starters, failure labs, transfer challenges, and public feedback |
 | `requirements/` | Shared dependency groups for different learning stages |
 | `tests/` | Offline validation for the tutorial phases |
 | `workspaces/` | Production-style AI agent projects that can later be split out |
@@ -48,9 +49,13 @@ This is an open-source AI agent engineering repository for structured learning, 
 4. **Phase 3**: portfolio packaging, interview preparation, and advanced directions.
 5. **Workspaces**: production-style systems that turn the learning path into real projects.
 
+Learning is evidence-based: reading a unit or running its completed example is preparation, not completion. Use the competency map and labs to prove implementation, diagnosis, transfer, and engineering judgment.
+
 If you are new to the repo, start here:
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- [`docs/CURRICULUM_MAP.md`](docs/CURRICULUM_MAP.md)
+- [`labs/README.md`](labs/README.md)
 - [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md)
 - [`workspaces/README.md`](workspaces/README.md)
 
@@ -61,15 +66,15 @@ If you are new to the repo, start here:
 Windows PowerShell:
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv .venv-course
+.\.venv-course\Scripts\Activate.ps1
 ```
 
 Linux / macOS:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+python -m venv .venv-course
+source .venv-course/bin/activate
 ```
 
 ### 2. Install shared dependencies
@@ -91,7 +96,10 @@ Then fill in the required API key in `.env`.
 ```bash
 python -m unittest discover tests/phase1 -v
 python -m unittest discover tests/phase2 -v
+python -m pytest tests/phase3 -q
 ```
+
+On Windows, run `.\scripts\doctor.ps1` before starting and `.\scripts\check-unit.ps1 01` for an active-learning lab. Each workspace should keep its own virtual environment instead of installing its dependencies into `.venv-course`.
 
 ### 5. Explore the workspaces
 
@@ -147,6 +155,7 @@ This is an actively evolving repository. The tutorials are the learning spine, a
 | --- | --- |
 | `docs/` | 学习笔记、路线图、阶段文档、参考资料 |
 | `projects/` | 分阶段教程代码和逐步搭建的示例 |
+| `labs/` | 学习者 starter、故障实验、迁移挑战和公开反馈 |
 | `requirements/` | 不同学习阶段共用的依赖清单 |
 | `tests/` | 教程阶段对应的离线测试 |
 | `workspaces/` | 更接近生产项目形态的 Agent 工作区 |
@@ -166,9 +175,13 @@ This is an actively evolving repository. The tutorials are the learning spine, a
 4. **Phase 3**：作品集包装、面试准备和进一步进阶方向。
 5. **Workspaces**：把学习路径沉淀为可以展示和扩展的真实项目。
 
+课程采用能力证据制：读完文档或运行完成示例只算准备，不算通过。学习者需要通过实验提交代码正确性、故障诊断、陌生场景迁移和工程决策证据。
+
 如果你第一次进入这个仓库，建议从这里开始：
 
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- [`docs/CURRICULUM_MAP.md`](docs/CURRICULUM_MAP.md)
+- [`labs/README.md`](labs/README.md)
 - [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md)
 - [`workspaces/README.md`](workspaces/README.md)
 
@@ -179,15 +192,15 @@ This is an actively evolving repository. The tutorials are the learning spine, a
 Windows PowerShell：
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+python -m venv .venv-course
+.\.venv-course\Scripts\Activate.ps1
 ```
 
 Linux / macOS：
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+python -m venv .venv-course
+source .venv-course/bin/activate
 ```
 
 ### 2. 安装共享依赖
@@ -209,7 +222,10 @@ Copy-Item .env.example .env
 ```bash
 python -m unittest discover tests/phase1 -v
 python -m unittest discover tests/phase2 -v
+python -m pytest tests/phase3 -q
 ```
+
+Windows 学习者应先运行 `.\scripts\doctor.ps1`，再用 `.\scripts\check-unit.ps1 01` 进入主动实验。每个 workspace 使用自己的虚拟环境，不要把其依赖安装进课程环境 `.venv-course`。
 
 ### 5. 进入具体工作区
 

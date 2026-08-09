@@ -30,26 +30,29 @@ from unit2_shared import count_turns, format_history_as_text, load_prompt_cases,
 ROOT_DIR = THIS_DIR.parents[2]
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否有 .env 文件（不是 .env.txt）\n"
-        "  2. .env 文件里是否有：DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 是否从项目根目录运行：cd d:\\code\\my-first-agent"
-    )
-
 PROMPT_CASES = load_prompt_cases()
-
-client = OpenAI(
-    api_key=api_key,
-    base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-)
 
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 EXTRA = {"enable_thinking": False}
 SEP = "=" * 55
+
+
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """延迟创建客户端，使画像/历史等纯函数可被离线复用。"""
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError("未找到 DASHSCOPE_API_KEY；请先配置项目根目录 .env")
+    _client = OpenAI(
+        api_key=api_key,
+        base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    )
+    return _client
 
 CAREER_ADVISOR_PROMPT = PROMPT_CASES["career_advisor_prompt"]
 ANALYSIS_SYSTEM_PROMPT = PROMPT_CASES["analysis_system_prompt"]
@@ -112,7 +115,7 @@ def analyze_conversation(history: list[dict[str, str]]) -> dict:
     if count_turns(history) < 2:
         return {}
 
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model=MODEL,
         messages=[
             {"role": "system", "content": ANALYSIS_SYSTEM_PROMPT},
@@ -172,7 +175,7 @@ def chat() -> None:
 
         print("\n[职路] ", end="", flush=True)
         full_reply = ""
-        stream = client.chat.completions.create(
+        stream = get_client().chat.completions.create(
             model=MODEL,
             messages=conversation_history,
             temperature=0.7,

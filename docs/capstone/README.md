@@ -43,11 +43,17 @@
 
 ---
 
-## 当前综合实战项目
+## 三种 Capstone 角色
 
-| 项目                                                          | 状态    | 技术栈                                      | 说明                                                 |
-| ------------------------------------------------------------- | ------- | ------------------------------------------- | ---------------------------------------------------- |
-| [smart-doc-agent](../../workspaces/smart-doc-agent/README.md) | ✅ 完成 | FastAPI + LangGraph + ChromaDB + Next.js 15 | 智能文档 Q&A 系统，支持 PDF/TXT/MD，带引用与来源校验 |
+不要求学习者完整复现三个系统。根据目标选择一个主项目，其余项目用于扩展或架构阅读。
+
+| 项目 | 教学角色 | 支持程度 | 核心考核 |
+| --- | --- | --- | --- |
+| [smart-doc-agent](../../workspaces/smart-doc-agent/README.md) | 引导式 Capstone | 提供主要架构和约 60% 骨架 | 文档处理、RAG、引用、基础前后端集成 |
+| [support-ops-agent](../../workspaces/support-ops-agent/README.md) | 独立 Capstone | 提供需求、接口契约和验收标准 | Durable Job、HITL、RBAC、审计和运行治理 |
+| [research-ops-agent](../../workspaces/research-ops-agent/README.md) | 高级案例研究 | 以阅读、实验和 ADR 为主 | 证据治理、复杂状态流、续跑、评估基线 |
+
+`workspaces/` 表示生产形态的学习目标，不自动等于已经生产就绪。真实 connector、鉴权、隔离、容器和安全验收需要分别提供运行证据。
 
 如果你想把这个综合项目继续用于面试演练，建议配合阅读：
 
@@ -58,17 +64,39 @@
 ## 关系图
 
 ```text
-Phase 0 → Phase 1 → Phase 2 → Phase 3
-                        │
-                        └─→ workspaces/ (综合实战区)
-                                │
-                                └─→ workspace-1/
-                                └─→ workspace-2/  (未来扩展)
+Phase 0 → Phase 1 → Phase 2 → 能力门槛
+                              ├─→ smart-doc（引导式）
+                              ├─→ support-ops（独立式）
+                              └─→ research-ops（高级案例）
+                                      │
+                                      └─→ Phase 3 作品集与面试表达
 ```
 
-- Phase 3 和 workspaces 是**并列关系**，不是包含关系
+- Phase 3 负责把真实学习证据整理成作品集，不替代项目验收
 - Phase 3 的作品集扫描脚本（`unit15-portfolio/portfolio_builder.py`）可以把 workspaces 里的项目纳入作品集统计
 - 做完 workspaces 的一个综合项目，就有了比 Unit 14 更有说服力的作品集核心项目
+
+---
+
+## 四次检查点
+
+1. **设计检查**：用户任务、非目标、架构图、风险清单和一份 ADR；
+2. **实现检查**：核心 happy path、自动测试、日志和失败状态；
+3. **评估检查**：数据集、样本量、基线、失败分类和改进前后对比；
+4. **交付检查**：可复现启动、威胁模型、故障复盘、两分钟演示和个人贡献记录。
+
+任何检查点都不得用“代码量大”或“页面能打开”代替能力证据。
+
+## 作品真实性要求
+
+Capstone 必须包含：
+
+- `DECISIONS.md`：至少三项技术选择及替代方案；
+- `EVAL_REPORT.md`：真实执行命令、数据集、结果和失败样例；
+- `INCIDENT.md`：一次故障的现象、根因、修复与回归测试；
+- `LEARNING_LOG.md`：本人完成的改动、使用外部工具或 AI 的范围、仍未解决的问题。
+
+指标只能引用可复现结果；示例数字、Mock 结果和硬编码通过率不得写成项目成效。
 
 ---
 

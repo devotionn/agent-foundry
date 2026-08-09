@@ -69,6 +69,10 @@ unit12_shared = load_module(
     "phase2_unit12_shared",
     "projects/phase2-agent-core/unit12-rag/unit12_shared.py",
 )
+local_embeddings = load_module(
+    "phase2_local_embeddings",
+    "projects/phase2-agent-core/shared/local_embeddings.py",
+)
 unit13 = load_module(
     "phase2_unit13_vectordb",
     "projects/phase2-agent-core/unit13-vectordb/vectordb_basics_new.py",
@@ -671,6 +675,12 @@ class Unit11Tests(unittest.TestCase):
 
 
 class Unit12Tests(unittest.TestCase):
+    def test_lexical_vectorizer_name_exposes_teaching_boundary(self):
+        self.assertIs(local_embeddings.LocalEmbeddings, local_embeddings.LexicalVectorizer)
+
+    def test_cjk_tokenizer_uses_bigrams_not_whole_sentences(self):
+        self.assertEqual(local_embeddings.tokenize("RAG 标准流程"), ["rag", "标准", "准流", "流程"])
+
 
     # ---- §1 Import safety ----
 
@@ -1847,4 +1857,3 @@ class Unit14Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
-

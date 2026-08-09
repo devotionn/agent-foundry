@@ -86,4 +86,8 @@ cd d:\code\my-first-agent
     tests.phase2.test_phase2_offline -v
 ```
 
-当前基线：**39 个测试，全部通过**。
+课程版本 2026.08 的 pytest 基线：**260 passed，8 skipped（共收集 268 项）**。8 项为需要显式开启的 live smoke 路径。
+
+Phase 1 + Phase 2 合并基线：**407 passed，8 skipped**。加上 Unit 17 的 Phase 3 离线契约后，课程总基线为 **411 passed，8 skipped**。
+
+这些数字只证明完成示例的离线契约没有回归。Unit 11 和 Unit 14 的真实学习验收位于 `labs/`，还需要状态轨迹、故障诊断、指标反例和迁移任务。

@@ -30,30 +30,33 @@ from unit2_shared import extract_json_text, load_prompt_cases, parse_json_respon
 ROOT_DIR = THIS_DIR.parents[2]
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否有 .env 文件（不是 .env.txt）\n"
-        "  2. .env 文件里是否有：DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 是否从项目根目录运行：cd d:\\code\\my-first-agent"
-    )
-
-client = OpenAI(
-    api_key=api_key,
-    base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-)
-
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 SEP = "=" * 55
 EXTRA = {"enable_thinking": False}  # 关闭思维链，节省 token
 PROMPT_CASES = load_prompt_cases()
 
 
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """Create a live client on demand; importing prompt helpers stays offline."""
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError("未找到 DASHSCOPE_API_KEY；请先配置项目根目录 .env")
+    _client = OpenAI(
+        api_key=api_key,
+        base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    )
+    return _client
+
+
 def call_llm(messages: list[dict[str, str]], temperature: float = 0.3) -> str:
     """统一的 LLM 调用封装，方便复用与后续扩展。"""
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model=MODEL,
         messages=messages,
         temperature=temperature,

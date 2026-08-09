@@ -41,26 +41,30 @@ from unit4_shared import (
 ROOT_DIR = THIS_DIR.parents[2]
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否存在 .env 文件\n"
-        "  2. .env 中是否包含 DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 当前是否从仓库根目录运行脚本"
-    )
-
-client = OpenAI(
-    api_key=api_key,
-    base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-)
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 EXTRA = {"enable_thinking": False}
 SEP = "=" * 55
 TOOL_CASES = load_tool_cases()
 TOOL_REGISTRY_INFO = validate_tool_registry()
 TOOLS = TOOL_SCHEMAS
+
+
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """Create the external client only when the live tool loop starts."""
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError("未找到 DASHSCOPE_API_KEY；请先配置项目根目录 .env")
+    _client = OpenAI(
+        api_key=api_key,
+        base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    )
+    return _client
 
 
 def run_with_tools(
@@ -77,7 +81,7 @@ def run_with_tools(
     messages.append({"role": "user", "content": user_message})
 
     for round_idx in range(1, max_rounds + 1):
-        response = client.chat.completions.create(
+        response = get_client().chat.completions.create(
             model=MODEL,
             messages=messages,
             tools=TOOLS,
@@ -122,7 +126,7 @@ def demo_lifecycle() -> None:
     print(f"\n用户：{question}")
 
     messages: list[Any] = [{"role": "user", "content": question}]
-    first = client.chat.completions.create(
+    first = get_client().chat.completions.create(
         model=MODEL,
         messages=messages,
         tools=TOOLS,
@@ -153,7 +157,7 @@ def demo_lifecycle() -> None:
     messages.append(build_tool_result_message(tc.id, result))
     print(f"\n[步骤3] 已追加 tool_call 和 tool result，共 {len(messages)} 条消息")
 
-    final = client.chat.completions.create(
+    final = get_client().chat.completions.create(
         model=MODEL,
         messages=messages,
         tools=TOOLS,
@@ -187,7 +191,7 @@ def demo_parallel_tools() -> None:
     print(f"\n用户：{question}")
 
     messages: list[Any] = [{"role": "user", "content": question}]
-    first = client.chat.completions.create(
+    first = get_client().chat.completions.create(
         model=MODEL,
         messages=messages,
         tools=TOOLS,
@@ -211,7 +215,7 @@ def demo_parallel_tools() -> None:
         print(f"  <- {result}")
         messages.append(build_tool_result_message(tc.id, result))
 
-    final = client.chat.completions.create(
+    final = get_client().chat.completions.create(
         model=MODEL,
         messages=messages,
         tools=TOOLS,
@@ -231,7 +235,7 @@ def demo_tool_choice() -> None:
     print(SEP)
     print(f"\n同一个问题：{weather_question}")
 
-    none_resp = client.chat.completions.create(
+    none_resp = get_client().chat.completions.create(
         model=MODEL,
         messages=[{"role": "user", "content": weather_question}],
         tools=TOOLS,
@@ -242,7 +246,7 @@ def demo_tool_choice() -> None:
     print("\n[tool_choice='none']")
     print(f"  {none_resp.choices[0].message.content}")
 
-    auto_resp = client.chat.completions.create(
+    auto_resp = get_client().chat.completions.create(
         model=MODEL,
         messages=[{"role": "user", "content": weather_question}],
         tools=TOOLS,
@@ -254,7 +258,7 @@ def demo_tool_choice() -> None:
     print("\n[tool_choice='auto']")
     print(f"  finish_reason = '{auto_reason}'")
 
-    required_resp = client.chat.completions.create(
+    required_resp = get_client().chat.completions.create(
         model=MODEL,
         messages=[{"role": "user", "content": weather_question}],
         tools=TOOLS,
@@ -265,7 +269,7 @@ def demo_tool_choice() -> None:
     print("\n[tool_choice='required']")
     print(f"  finish_reason = '{required_resp.choices[0].finish_reason}'")
 
-    forced_resp = client.chat.completions.create(
+    forced_resp = get_client().chat.completions.create(
         model=MODEL,
         messages=[{"role": "user", "content": forced_question}],
         tools=TOOLS,

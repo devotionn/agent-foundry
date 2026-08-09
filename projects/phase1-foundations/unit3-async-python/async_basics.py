@@ -34,28 +34,29 @@ from unit3_shared import (
 ROOT_DIR = THIS_DIR.parents[2]
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否存在 .env 文件\n"
-        "  2. .env 中是否包含 DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 当前是否从仓库根目录运行脚本"
-    )
-
 ASYNC_CASES = load_async_cases()
 SETTINGS = ASYNC_CASES["demo_settings"]
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 BASE_URL = os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
 SEP = "=" * 55
 EXTRA = {"enable_thinking": False}
-aclient = AsyncOpenAI(api_key=api_key, base_url=BASE_URL)
+
+
+def require_api_key() -> str:
+    """Validate credentials at the live-call boundary, not during import."""
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError("未找到 DASHSCOPE_API_KEY；请先配置项目根目录 .env")
+    return api_key
+
+
+def get_async_client() -> AsyncOpenAI:
+    return AsyncOpenAI(api_key=require_api_key(), base_url=BASE_URL)
 
 
 def sync_call(prompt: str) -> str:
     """Synchronous call: the next request must wait for this one to finish."""
-    client = OpenAI(api_key=api_key, base_url=BASE_URL)
+    client = OpenAI(api_key=require_api_key(), base_url=BASE_URL)
     response = client.chat.completions.create(
         model=MODEL,
         messages=build_user_messages(prompt),
@@ -65,7 +66,7 @@ def sync_call(prompt: str) -> str:
     return (response.choices[0].message.content or "").strip()
 
 
-async def async_call(prompt: str, sem: asyncio.Semaphore) -> str:
+async def async_call(prompt: str, sem: asyncio.Semaphore, client: AsyncOpenAI) -> str:
     """
     Async call: waiting for network I/O no longer blocks the whole program.
 
@@ -73,7 +74,7 @@ async def async_call(prompt: str, sem: asyncio.Semaphore) -> str:
     inside each call would remove the concurrency limit entirely.
     """
     async with sem:
-        response = await aclient.chat.completions.create(
+        response = await client.chat.completions.create(
             model=MODEL,
             messages=build_user_messages(prompt),
             max_tokens=30,
@@ -107,7 +108,10 @@ def demo_sync_vs_async() -> None:
     async def run_all_async() -> float:
         sem = asyncio.Semaphore(concurrency)
         t0 = time.perf_counter()
-        results = await asyncio.gather(*[async_call(prompt, sem) for prompt in prompts])
+        async with get_async_client() as client:
+            results = await asyncio.gather(
+                *[async_call(prompt, sem, client) for prompt in prompts]
+            )
         elapsed = time.perf_counter() - t0
         for prompt, result in zip(prompts, results):
             print(f"  {prompt} -> {result}")
@@ -121,11 +125,16 @@ def demo_sync_vs_async() -> None:
     print("  关键不是 CPU 更强，而是等待时间被重叠了。")
 
 
-async def fetch_answer(question: str, idx: int, sem: asyncio.Semaphore) -> dict[str, str | int]:
+async def fetch_answer(
+    question: str,
+    idx: int,
+    sem: asyncio.Semaphore,
+    client: AsyncOpenAI,
+) -> dict[str, str | int]:
     """Fetch one short answer while making task ordering visible in the logs."""
     print(f"  [任务{idx}] 开始：{question[:15]}...")
     async with sem:
-        response = await aclient.chat.completions.create(
+        response = await client.chat.completions.create(
             model=MODEL,
             messages=build_user_messages(question),
             max_tokens=50,
@@ -136,7 +145,7 @@ async def fetch_answer(question: str, idx: int, sem: asyncio.Semaphore) -> dict[
     return {"question": question, "answer": answer, "idx": idx}
 
 
-async def demo_gather_and_order(sem: asyncio.Semaphore) -> None:
+async def demo_gather_and_order(sem: asyncio.Semaphore, client: AsyncOpenAI) -> None:
     """Show that gather preserves submission order, not completion order."""
     print("\n" + SEP)
     print("  演示2：asyncio.gather 并发 + 结果顺序")
@@ -146,7 +155,7 @@ async def demo_gather_and_order(sem: asyncio.Semaphore) -> None:
 
     questions = ASYNC_CASES["gather_questions"]
     results = await asyncio.gather(
-        *[fetch_answer(question, i + 1, sem) for i, question in enumerate(questions)]
+        *[fetch_answer(question, i + 1, sem, client) for i, question in enumerate(questions)]
     )
 
     print("\n[结果] 最终结果（顺序固定）：")
@@ -156,7 +165,7 @@ async def demo_gather_and_order(sem: asyncio.Semaphore) -> None:
         print()
 
 
-async def demo_async_streaming() -> None:
+async def demo_async_streaming(client: AsyncOpenAI) -> None:
     """Demonstrate token-style streaming with async iteration."""
     case = ASYNC_CASES["streaming_case"]
 
@@ -165,7 +174,7 @@ async def demo_async_streaming() -> None:
     print(SEP)
     print("\n[AI] ", end="", flush=True)
 
-    stream = await aclient.chat.completions.create(
+    stream = await client.chat.completions.create(
         model=MODEL,
         messages=build_user_messages(case["user_prompt"], system_prompt=case["system_prompt"]),
         max_tokens=300,
@@ -180,10 +189,15 @@ async def demo_async_streaming() -> None:
     print("\n")
 
 
-async def safe_llm_call(prompt: str, sem: asyncio.Semaphore, timeout: float = 15.0) -> str:
+async def safe_llm_call(
+    prompt: str,
+    sem: asyncio.Semaphore,
+    client: AsyncOpenAI,
+    timeout: float = 15.0,
+) -> str:
     """Production-style wrapper with timeout handling and readable degradation."""
     try:
-        result = await asyncio.wait_for(async_call(prompt, sem), timeout=timeout)
+        result = await asyncio.wait_for(async_call(prompt, sem, client), timeout=timeout)
         return result
     except asyncio.TimeoutError:
         return f"[超时：{timeout}s 内未响应]"
@@ -191,7 +205,7 @@ async def safe_llm_call(prompt: str, sem: asyncio.Semaphore, timeout: float = 15
         return f"[错误：{type(error).__name__}: {str(error)[:80]}]"
 
 
-async def demo_batch_with_error_handling(sem: asyncio.Semaphore) -> None:
+async def demo_batch_with_error_handling(sem: asyncio.Semaphore, client: AsyncOpenAI) -> None:
     """Batch calls where one degraded request does not take down the whole batch."""
     print("\n" + SEP)
     print("  演示4：批量调用 + 容错处理")
@@ -204,7 +218,7 @@ async def demo_batch_with_error_handling(sem: asyncio.Semaphore) -> None:
     print(f"  {describe_concurrency_plan(len(tasks), int(SETTINGS['main_concurrency']))}")
 
     results = await asyncio.gather(
-        *[safe_llm_call(task, sem, timeout=timeout) for task in tasks],
+        *[safe_llm_call(task, sem, client, timeout=timeout) for task in tasks],
         return_exceptions=True,
     )
 
@@ -212,10 +226,15 @@ async def demo_batch_with_error_handling(sem: asyncio.Semaphore) -> None:
         print(f"  {format_batch_result(task, result)}")
 
 
-async def summarize(text: str, style: str, sem: asyncio.Semaphore) -> str:
+async def summarize(
+    text: str,
+    style: str,
+    sem: asyncio.Semaphore,
+    client: AsyncOpenAI,
+) -> str:
     """Summarize the same article in different styles."""
     async with sem:
-        response = await aclient.chat.completions.create(
+        response = await client.chat.completions.create(
             model=MODEL,
             messages=build_summary_messages(text, style),
             max_tokens=50,
@@ -224,7 +243,7 @@ async def summarize(text: str, style: str, sem: asyncio.Semaphore) -> str:
     return (response.choices[0].message.content or "").strip()
 
 
-async def demo_multi_style_summary(sem: asyncio.Semaphore) -> None:
+async def demo_multi_style_summary(sem: asyncio.Semaphore, client: AsyncOpenAI) -> None:
     """Generate multiple summaries in parallel for the same article."""
     print("\n" + SEP)
     print("  演示5：并发生成多风格摘要（实际场景）")
@@ -238,7 +257,9 @@ async def demo_multi_style_summary(sem: asyncio.Semaphore) -> None:
     print(f"  {describe_concurrency_plan(len(styles), int(SETTINGS['main_concurrency']))}")
 
     t0 = time.perf_counter()
-    results = await asyncio.gather(*[summarize(article, style, sem) for style in styles])
+    results = await asyncio.gather(
+        *[summarize(article, style, sem, client) for style in styles]
+    )
     elapsed = time.perf_counter() - t0
 
     for style, result in zip(styles, results):
@@ -258,10 +279,11 @@ async def main() -> None:
     print(f"  gather 规则：{notes['gather_order_rule']}")
     print(f"  流控原因：{notes['semaphore_reason']}")
 
-    await demo_gather_and_order(sem)
-    await demo_async_streaming()
-    await demo_batch_with_error_handling(sem)
-    await demo_multi_style_summary(sem)
+    async with get_async_client() as client:
+        await demo_gather_and_order(sem, client)
+        await demo_async_streaming(client)
+        await demo_batch_with_error_handling(sem, client)
+        await demo_multi_style_summary(sem, client)
 
     print("\n" + SEP)
     print("  [DONE] Unit 3 async_basics.py 全部演示完成")

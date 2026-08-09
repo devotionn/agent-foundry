@@ -8,9 +8,11 @@
 
 # Python virtual environments
 .venv/
+.venv-course/
 venv/
 env/
 **/.venv/
+**/.venv-course/
 **/.venv-wsl/
 **/venv/
 **/env/

@@ -39,25 +39,29 @@ from unit4_shared import (
 ROOT_DIR = THIS_DIR.parents[2]
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否存在 .env 文件\n"
-        "  2. .env 中是否包含 DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 当前是否从仓库根目录运行脚本"
-    )
-
-client = OpenAI(
-    api_key=api_key,
-    base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-)
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 EXTRA = {"enable_thinking": False}
 NOTES_DIR = ROOT_DIR / ".agent_notes"
 NOTES_DIR.mkdir(exist_ok=True)
 UNIT4_CASES = load_tool_cases()
+
+
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """Delay external-client construction until the interactive agent runs."""
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError("未找到 DASHSCOPE_API_KEY；请先配置项目根目录 .env")
+    _client = OpenAI(
+        api_key=api_key,
+        base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    )
+    return _client
 
 SEARCH_FIXTURES = {
     "python": [
@@ -197,7 +201,7 @@ class MultiToolAgent:
 
         for round_idx in range(self.MAX_TOOL_ROUNDS):
             force_text = round_idx == self.MAX_TOOL_ROUNDS - 1
-            response = client.chat.completions.create(
+            response = get_client().chat.completions.create(
                 model=MODEL,
                 messages=self.messages,
                 tools=TOOLS,

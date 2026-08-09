@@ -184,28 +184,37 @@ class Unit3Tests(unittest.TestCase):
 
     def test_safe_llm_call_error_paths(self):
         sem = asyncio.Semaphore(1)
+        fake_client = object()
 
-        async def ok_call(prompt, semaphore):
+        async def ok_call(prompt, semaphore, client):
             self.assertEqual(prompt, "ping")
             self.assertIs(semaphore, sem)
+            self.assertIs(client, fake_client)
             return "pong"
 
-        async def slow_call(prompt, semaphore):
+        async def slow_call(prompt, semaphore, client):
             await asyncio.sleep(0.01)
             return "late"
 
-        async def failing_call(prompt, semaphore):
+        async def failing_call(prompt, semaphore, client):
             raise RuntimeError("mock failure")
 
         with mock.patch.object(unit3, "async_call", new=ok_call):
-            self.assertEqual(asyncio.run(unit3.safe_llm_call("ping", sem, timeout=0.1)), "pong")
+            self.assertEqual(
+                asyncio.run(unit3.safe_llm_call("ping", sem, fake_client, timeout=0.1)),
+                "pong",
+            )
 
         with mock.patch.object(unit3, "async_call", new=slow_call):
-            timeout_text = asyncio.run(unit3.safe_llm_call("ping", sem, timeout=0.001))
+            timeout_text = asyncio.run(
+                unit3.safe_llm_call("ping", sem, fake_client, timeout=0.001)
+            )
             self.assertIn("[超时：0.001s", timeout_text)
 
         with mock.patch.object(unit3, "async_call", new=failing_call):
-            error_text = asyncio.run(unit3.safe_llm_call("ping", sem, timeout=0.1))
+            error_text = asyncio.run(
+                unit3.safe_llm_call("ping", sem, fake_client, timeout=0.1)
+            )
             self.assertIn("[错误：RuntimeError", error_text)
 
 

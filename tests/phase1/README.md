@@ -3,7 +3,7 @@
 运行方式：
 
 ```bash
-python -m unittest discover tests/phase1 -v
+python -m pytest tests/phase1 -q
 ```
 
 这组测试不依赖真实 LLM 请求，当前覆盖两层内容：
@@ -15,3 +15,7 @@ python -m unittest discover tests/phase1 -v
 
 - `tests/phase1/test_phase1_foundations_offline.py`
 - `tests/phase1/test_phase1_offline.py`
+
+课程版本 2026.08 基线：**147 passed**。测试默认不创建真实 API 客户端，也不需要网络。
+
+这些测试验证课程完成示例的代码契约，不等于学习者已经掌握。学习能力验收请进入 `labs/`，完成 starter、故障实验和迁移挑战。

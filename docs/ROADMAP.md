@@ -10,6 +10,16 @@
 2. `Phase 2` 应该重构成 `Unit 10-14` 的 5 个连续单元
 3. CrewAI、AutoGen、LlamaIndex 和多 Agent 对比不适合进入当前 Phase 2 主线
 
+## 课程完成标准
+
+路线图描述“学什么”，能力地图定义“怎样才算学会”。从课程版本 2026.08 起：
+
+- 阅读文档和运行 `projects/` 完成示例只算准备；
+- 学习者需要在 `labs/` 独立实现核心路径；
+- 每个阶段同时验证代码、解释、故障诊断和陌生场景迁移；
+- Mock、规则评估和本地简化必须遵守 `docs/TEACHING_BOUNDARIES.md`；
+- 详细门槛与评分见 `docs/CURRICULUM_MAP.md`。
+
 ## 为什么要这样分阶段
 
 ### Phase 0：环境与工程预备

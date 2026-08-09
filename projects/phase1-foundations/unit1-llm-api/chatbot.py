@@ -21,24 +21,26 @@ from openai import OpenAI
 ROOT_DIR = Path(__file__).parent.parent.parent.parent
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-# API Key 校验（早于客户端创建）
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否有 .env 文件（不是 .env.txt）\n"
-        "  2. .env 文件里是否有：DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 是否从项目根目录运行：cd d:\\code\\my-first-agent"
-    )
-
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 EXTRA = {"enable_thinking": False}  # 关闭思维链，节省 ~90% token
 
-client = OpenAI(
-    api_key=api_key,
-    base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-)
+
+_client: OpenAI | None = None
+
+
+def get_client() -> OpenAI:
+    """延迟创建真实客户端，保证 import 和离线测试不会访问外部环境。"""
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError("未找到 DASHSCOPE_API_KEY；请先配置项目根目录 .env")
+    _client = OpenAI(
+        api_key=api_key,
+        base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    )
+    return _client
 
 # System Prompt：定义 AI 的人格和行为规则
 # 这是 Prompt Engineering 的第一步——告诉 AI 它是谁、怎么说话
@@ -128,7 +130,7 @@ def chat_with_history() -> None:
         print("\n[小智] ", end="", flush=True)
 
         full_reply = ""
-        stream = client.chat.completions.create(
+        stream = get_client().chat.completions.create(
             model=MODEL,
             messages=conversation_history,  # <- 关键：每次发完整历史
             temperature=0.7,

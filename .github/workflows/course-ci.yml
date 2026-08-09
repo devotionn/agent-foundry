@@ -1,0 +1,47 @@
+name: course-ci
+
+on:
+  push:
+    paths:
+      - "docs/**"
+      - "projects/**"
+      - "labs/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements/**"
+      - "requirements.txt"
+      - ".github/workflows/course-ci.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "projects/**"
+      - "labs/**"
+      - "scripts/**"
+      - "tests/**"
+      - "requirements/**"
+      - "requirements.txt"
+      - ".github/workflows/course-ci.yml"
+
+jobs:
+  offline-course:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install course dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Run offline course suites
+        env:
+          DASHSCOPE_API_KEY: test-key-not-used
+          BASE_URL: https://example.invalid/v1
+        run: python -m pytest tests/phase1 tests/phase2 tests/phase3 -q
+      - name: Validate learner starter syntax
+        run: python -m compileall -q labs

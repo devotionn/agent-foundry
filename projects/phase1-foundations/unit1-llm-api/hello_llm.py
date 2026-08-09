@@ -27,24 +27,28 @@ ROOT_DIR = Path(__file__).parent.parent.parent.parent
 DATA_FILE = Path(__file__).parent / "data" / "demo_cases.json"
 load_dotenv(dotenv_path=ROOT_DIR / ".env")
 
-# 第二步：API Key 校验（早于客户端创建）
-# 如果读不到 Key，提前给出明确指引，比默默发请求后看到 401 更容易排错
-api_key = os.getenv("DASHSCOPE_API_KEY")
-if not api_key:
-    raise SystemExit(
-        "错误：未找到 DASHSCOPE_API_KEY\n"
-        "请检查：\n"
-        "  1. 项目根目录是否有 .env 文件（不是 .env.txt）\n"
-        "  2. .env 文件里是否有：DASHSCOPE_API_KEY=sk-...\n"
-        "  3. 是否从项目根目录运行：cd d:\\code\\my-first-agent"
-    )
+_client: OpenAI | None = None
 
-# 第三步：创建客户端
-# 阿里百炼兼容 OpenAI 协议，只需换 base_url，其他用法完全相同
-client = OpenAI(
-    api_key=api_key,
-    base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-)
+
+def get_client() -> OpenAI:
+    """Create the network client only when a live demo actually runs.
+
+    Importing a module should stay offline and side-effect free.  This makes the
+    pure message-building helpers usable in tests, notebooks and other units.
+    """
+    global _client
+    if _client is not None:
+        return _client
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+    if not api_key:
+        raise RuntimeError(
+            "未找到 DASHSCOPE_API_KEY；请复制 .env.example 为 .env 并填写密钥"
+        )
+    _client = OpenAI(
+        api_key=api_key,
+        base_url=os.getenv("BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
+    )
+    return _client
 
 MODEL = os.getenv("DEFAULT_MODEL", "qwen-plus")
 SEP = "=" * 52
@@ -78,7 +82,7 @@ def demo_hello() -> None:
     print("  演示 1：第一次调用 LLM API + 响应结构")
     print(SEP)
 
-    response = client.chat.completions.create(
+    response = get_client().chat.completions.create(
         model=MODEL,
         messages=build_messages(case["system_prompt"], case["user_prompt"]),
         temperature=0.7,
@@ -117,7 +121,7 @@ def demo_temperature() -> None:
     print(f"[问] {prompt}\n")
 
     for temp in case["temperatures"]:
-        response = client.chat.completions.create(
+        response = get_client().chat.completions.create(
             model=MODEL,
             messages=[{"role": "user", "content": prompt}],
             temperature=temp,
@@ -145,7 +149,7 @@ def demo_streaming() -> None:
     print(f"\n[问] {case['user_prompt']}")
     print("[答（流式）] ", end="", flush=True)
 
-    stream = client.chat.completions.create(
+    stream = get_client().chat.completions.create(
         model=MODEL,
         messages=build_messages(case["system_prompt"], case["user_prompt"]),
         temperature=0.5,
