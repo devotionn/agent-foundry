@@ -1,4 +1,4 @@
-﻿# Unit 9 — 服务化封装与 API 化
+# Unit 9 — 服务化封装与 API 化
 
 > **一句话定位**：这一课把前面手写过的 Agent 能力封成一个可调用的 FastAPI 服务，让项目第一次具备“对外提供接口”的交付形态。
 
@@ -129,8 +129,8 @@ app.py                    ← Layer 3: HTTP 边界，Pydantic + 路由
 ## 5. 先跑最小结果
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 cd projects\phase1-foundations\unit9-service-api
 uvicorn app:app --reload
 ```

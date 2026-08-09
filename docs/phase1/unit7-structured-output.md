@@ -196,16 +196,16 @@ unit7-structured-output/
 
 ### 5.1 语法验证（无需 API Key）
 
-```bash
-cd d:\code\my-first-agent
-.venv\Scripts\python.exe -m py_compile projects/phase1-foundations/unit7-structured-output/unit7_shared.py
-.venv\Scripts\python.exe -m py_compile projects/phase1-foundations/unit7-structured-output/structured_output.py
+```powershell
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\python.exe -m py_compile projects/phase1-foundations/unit7-structured-output/unit7_shared.py
+.venv-course\Scripts\python.exe -m py_compile projects/phase1-foundations/unit7-structured-output/structured_output.py
 ```
 
 ### 5.2 离线测试（验证核心逻辑，无需 API Key）
 
 ```bash
-.venv\Scripts\python.exe -m pytest tests/phase1/test_phase1_foundations_offline.py::Unit7Tests -v
+.venv-course\Scripts\python.exe -m pytest tests/phase1/test_phase1_foundations_offline.py::Unit7Tests -v
 ```
 
 ### 5.3 运行 demo（需要 API Key）
@@ -213,7 +213,7 @@ cd d:\code\my-first-agent
 ```bash
 $env:DASHSCOPE_API_KEY = "你的密钥"
 cd projects/phase1-foundations/unit7-structured-output
-..\..\..\..\.venv\Scripts\python.exe demo.py
+..\..\..\..\.venv-course\Scripts\python.exe demo.py
 ```
 
 你会看到四层输出：
@@ -453,9 +453,9 @@ except ValueError:
 
 ### 离线验证（不需要 API Key）
 
-```bash
-cd d:\code\my-first-agent
-.venv\Scripts\python.exe -m pytest tests/phase1/test_phase1_foundations_offline.py::Unit7Tests -v
+```powershell
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\python.exe -m pytest tests/phase1/test_phase1_foundations_offline.py::Unit7Tests -v
 ```
 
 覆盖的行为：

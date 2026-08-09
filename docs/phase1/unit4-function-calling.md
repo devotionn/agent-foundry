@@ -2,6 +2,8 @@
 
 **阶段**：Phase 1 重建基础  
 **项目代码**：[phase1-foundations/unit4-function-calling](../../projects/phase1-foundations/unit4-function-calling/)  
+**主动实验**：[从工具边界 starter 开始，不先复制完成示例](../../labs/unit04-function-calling/README.md)
+
 **前置单元**：[Unit 2 - Prompt Engineering](unit2-prompt-engineering.md)、[Unit 3 - Python 异步编程](unit3-async-python.md)
 
 > **本单元目标**  
@@ -196,8 +198,8 @@ user_message
 ### 5.1 Windows 本地运行
 
 ```powershell
-cd d:\code\my-first-agent
-.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\Activate.ps1
 ```
 
 确认环境变量能读到：

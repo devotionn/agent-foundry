@@ -1,4 +1,4 @@
-﻿# Phase 2 验证说明
+# Phase 2 验证说明
 
 ## 1. 默认离线验证
 
@@ -11,8 +11,8 @@ python -m unittest discover tests/phase2 -v
 或者指定两个测试文件：
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\python.exe -m unittest tests.phase2.test_phase2_offline -v
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\python.exe -m unittest tests.phase2.test_phase2_offline -v
 ```
 
 这组测试**不依赖真实 LLM 请求**，当前覆盖：
@@ -40,8 +40,8 @@ cd d:\code\my-first-agent
 ### 安装依赖
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\pip.exe install -r requirements/phase2.txt
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\python.exe -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt
 ```
 
 ### 运行方式
@@ -50,9 +50,9 @@ cd d:\code\my-first-agent
 
 ```powershell
 # 在项目根目录运行（必须！shared/ 路径依赖根目录）
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 $env:RUN_PHASE2_LIVE='1'
-.\.venv\Scripts\python.exe -m unittest tests.phase2.test_phase2_live_smoke -v
+.\.venv-course\Scripts\python.exe -m unittest tests.phase2.test_phase2_live_smoke -v
 ```
 
 **Linux / macOS：**
@@ -79,8 +79,8 @@ RUN_PHASE2_LIVE=1 python -m unittest tests.phase2.test_phase2_live_smoke -v
 ## 3. 完整运行命令（含 Phase 1）
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\python.exe -m unittest `
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\python.exe -m unittest `
     tests.phase1.test_phase1_foundations_offline `
     tests.phase1.test_phase1_offline `
     tests.phase2.test_phase2_offline -v

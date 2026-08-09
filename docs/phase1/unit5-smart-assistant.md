@@ -173,8 +173,8 @@ messages
 ### 6.1 交互模式
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 python projects/phase1-foundations/unit5-smart-assistant/main.py
 ```
 

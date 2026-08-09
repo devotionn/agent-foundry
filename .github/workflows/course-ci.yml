@@ -24,9 +24,11 @@ on:
 
 jobs:
   offline-course:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
+        os: [ubuntu-latest, windows-latest]
         python-version: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
@@ -37,11 +39,26 @@ jobs:
       - name: Install course dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          python -m pip install -c requirements/course-constraints.txt -r requirements.txt
+          python -m pip check
       - name: Run offline course suites
         env:
           DASHSCOPE_API_KEY: test-key-not-used
           BASE_URL: https://example.invalid/v1
         run: python -m pytest tests/phase1 tests/phase2 tests/phase3 -q
-      - name: Validate learner starter syntax
-        run: python -m compileall -q labs
+      - name: Validate course example and lab syntax
+        run: python -m compileall -q projects labs
+      - name: Validate local Markdown links
+        run: python scripts/check_markdown_links.py
+      - name: Validate lab contracts against maintained references
+        env:
+          LAB_IMPLEMENTATION: reference
+        run: python -m pytest labs -q
+      - name: Smoke test the PowerShell learning wrapper
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m venv --system-site-packages .venv-course
+          .\scripts\check-unit.ps1 01 -Step 0
+          .\scripts\check-unit.ps1 04 -Step 3 -Explain
+          .\scripts\check-unit.ps1 14 -Reference

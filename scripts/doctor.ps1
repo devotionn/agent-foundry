@@ -14,13 +14,9 @@ function Report([string]$level, [string]$message) {
 
 Report 'OK' "仓库：$repoRoot"
 
-$pythonCandidates = @(
-    (Join-Path $repoRoot '.venv-course\Scripts\python.exe'),
-    (Join-Path $repoRoot '.venv\Scripts\python.exe')
-)
-$python = $pythonCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $python) {
-    $errors.Add('未找到 .venv-course 或 .venv。运行：python -m venv .venv-course')
+$python = Join-Path $repoRoot '.venv-course\Scripts\python.exe'
+if (-not (Test-Path $python)) {
+    $errors.Add('未找到 .venv-course。运行：python -m venv .venv-course')
 } else {
     $version = & $python -c "import sys; print('.'.join(map(str, sys.version_info[:3])))"
     Report 'OK' "Python $version ($python)"

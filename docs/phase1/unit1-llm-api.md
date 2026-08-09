@@ -2,6 +2,8 @@
 
 **阶段**：Phase 1 重建基础  
 **项目代码**：[phase1-foundations/unit1-llm-api](../../projects/phase1-foundations/unit1-llm-api/)  
+**主动实验**：[先做 Unit 01 starter，再按步骤读取测试反馈](../../labs/unit01-llm-api/README.md)
+
 **前置单元**：无（这是起点）
 
 > **本教程双层目标**  
@@ -89,7 +91,7 @@
 > **⚠️ Windows 陷阱**：用资源管理器"新建文本文档"会产生 `.env.txt`（Windows 默认隐藏扩展名）——`load_dotenv()` 找不到这个文件，程序静默失败，读到 `None`。必须用命令行创建：
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 New-Item -Name ".env" -ItemType File
 
 # 验证文件名（应显示 .env，不是 .env.txt）
@@ -113,8 +115,8 @@ DEFAULT_MODEL=qwen-plus
 ### Step 2：激活虚拟环境并安装依赖
 
 ```powershell
-cd d:\code\my-first-agent
-.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\Activate.ps1
 ```
 
 > **首次遇到「无法加载文件…因为在此系统上禁止运行脚本」？** 执行一次即可：
@@ -123,12 +125,12 @@ cd d:\code\my-first-agent
 > Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
 > ```
 >
-> 激活成功后，命令提示符前会出现 `(.venv)` 前缀。
+> 激活成功后，命令提示符前会出现 `(.venv-course)` 前缀。
 
 安装本单元依赖：
 
 ```powershell
-pip install openai python-dotenv
+python -m pip install -c requirements/course-constraints.txt -r requirements/base.txt
 ```
 
 ### Step 3：项目目录结构确认
@@ -162,10 +164,10 @@ my-first-agent/               ← 项目根目录（.env 放这里）
 
 ### 第一次运行 hello_llm.py
 
-确保终端在项目根目录且虚拟环境已激活（提示符前显示 `(.venv)`）：
+确保终端在项目根目录且虚拟环境已激活（提示符前显示 `(.venv-course)`）：
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase1-foundations\unit1-llm-api\hello_llm.py
 ```
 
@@ -626,17 +628,17 @@ print(response.choices[0].message.content)
 1. `.env` 里的 Key 是否正确？（复制时有没有多带空格？）
 2. `.env` 文件放对位置了吗？（必须在项目根目录 `my-first-agent/`）
 3. Windows 用户：文件名是否真的是 `.env`？用 `Get-ChildItem -Name -Force` 确认（不能是 `.env.txt`）
-4. 是否从项目根目录运行程序？（`cd d:\code\my-first-agent` 后再 `python ...`）
+4. 是否从项目根目录运行程序？（`cd C:\path\to\agent-foundry` 后再 `python ...`）
 
 ### ModuleNotFoundError：找不到模块
 
 ```powershell
 # 确保在虚拟环境内安装
-.venv\Scripts\Activate.ps1
-pip install openai python-dotenv
+.venv-course\Scripts\Activate.ps1
+python -m pip install -c requirements/course-constraints.txt -r requirements/base.txt
 ```
 
-如果有多个 Python 环境，确认是在 `(.venv)` 虚拟环境内运行 pip。
+如果有多个 Python 环境，确认是在 `(.venv-course)` 虚拟环境内运行 pip。
 
 ### 模型名错误 / 404
 
@@ -884,11 +886,11 @@ conversation_history.append({"role": "assistant", "content": full_reply})
 ```
 程序跑不起来？
   ├─ ModuleNotFoundError
-  │    → 没装依赖：pip install openai python-dotenv
+  │    → 没装依赖：python -m pip install -c requirements/course-constraints.txt -r requirements/base.txt
   ├─ 终端里读不到 .env
   │    → 检查文件名是不是 .env.txt
   └─ Python 路径不对 / 虚拟环境没激活
-       → 先看提示符前有没有 (.venv)
+       → 先看提示符前有没有 (.venv-course)
 
 程序能跑，但请求失败？
   ├─ 401 AuthenticationError

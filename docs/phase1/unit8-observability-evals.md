@@ -1,4 +1,4 @@
-﻿# Unit 8 — 可观测性与离线评测
+# Unit 8 — 可观测性与离线评测
 
 > **一句话定位**：这一课不再只关心"能不能跑"，而是开始回答真实项目里更关键的问题：出了错怎么查、改了 Prompt 怎么验、结果退化了怎么发现。Unit 8 实际上是在给后续 API 服务、生产监控、CI 评测打地基。
 
@@ -178,8 +178,8 @@ eval_cases.json
 **Step 1：运行教学演示（无需 API Key）**
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 cd projects/phase1-foundations/unit8-observability-evals
 python demo.py
 ```
@@ -189,7 +189,7 @@ python demo.py
 **Step 2：运行离线测试（无需 API Key）**
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python -m pytest tests/phase1/test_phase1_foundations_offline.py -k Unit8 -v
 ```
 

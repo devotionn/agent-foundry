@@ -1,4 +1,4 @@
-﻿# LangChain Core — LCEL、Runnable、PromptTemplate、OutputParser
+# LangChain Core — LCEL、Runnable、PromptTemplate、OutputParser
 
 > **适用单元**：Unit 10+（贯穿整个 Phase 2 Agent 开发旅程）  
 > **关联文档**：[Unit 10 教程](../phase2/unit10-langchain.md) | [JSON 输出模式](json-output-patterns.md)  
@@ -276,9 +276,9 @@ pip show langchain langchain-openai langchain-core
 
 ```powershell
 # 安装（项目根目录）
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
-pip install langchain-core langchain-openai
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
+python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt
 
 # 验证
 python -c "from langchain_core.prompts import ChatPromptTemplate; print('OK')"
@@ -385,7 +385,7 @@ result = parallel_chain.invoke({"topic": "LCEL"})
 
 ```bash
 # 安装
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 
 # 环境变量用系统级管理，不依赖 .env 文件
 export DASHSCOPE_API_KEY="sk-..."

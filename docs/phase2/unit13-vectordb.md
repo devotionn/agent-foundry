@@ -1,4 +1,4 @@
-﻿# Unit 13 — 向量数据库与检索工程化
+# Unit 13 — 向量数据库与检索工程化
 
 > **一句大白话**：Unit 12 的 RAG 管道像一个草稿本——每次跑都要重新切块、重新向量化，关机数据全没。Unit 13 要把这个草稿本变成一个正式的"档案柜"——数据持久化存储，文档变了才重建索引，还能按标签精准过滤。
 > **本节完全离线**：不调用任何 LLM API，不需要真实 Embedding 引擎，所有演示纯本地运行。
@@ -144,10 +144,10 @@ data/source_docs/*.md
 
 ```powershell
 # 确认 venv 已激活
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 
-# 确认 Python 版本 >= 3.9
+# 确认课程验证版本为 Python 3.11 或 3.12
 python --version
 
 # 不需要额外安装任何包！
@@ -292,10 +292,10 @@ Unit 13 / 持久化 RAG — 清单与变更检测
 
 ```powershell
 # 从项目根目录运行（必须！否则找不到 shared/）
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 
 # 激活虚拟环境
-.\.venv\Scripts\Activate.ps1
+.\.venv-course\Scripts\Activate.ps1
 
 # 演示1：metadata 过滤 + 索引选型
 python projects\phase2-agent-core\unit13-vectordb\vectordb_basics_new.py
@@ -308,7 +308,7 @@ python projects\phase2-agent-core\unit13-vectordb\persistent_rag.py
 
 ```bash
 cd ~/my-first-agent
-source .venv/bin/activate
+source .venv-course/bin/activate
 python projects/phase2-agent-core/unit13-vectordb/vectordb_basics_new.py
 python projects/phase2-agent-core/unit13-vectordb/persistent_rag.py
 ```
@@ -760,7 +760,7 @@ cd projects\phase2-agent-core\unit13-vectordb
 python vectordb_basics_new.py
 
 # ✅ 正确
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase2-agent-core\unit13-vectordb\vectordb_basics_new.py
 ```
 

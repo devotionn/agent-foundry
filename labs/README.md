@@ -1,15 +1,30 @@
 # 主动学习实验区
 
-这里不是完成示例，而是学习者工作区。建议顺序：先读实验 README，写下预测，独立修改 `starter/`，再运行公开测试；遇到失败时先记录证据，最后才对照 `projects/`。
+这里不是完成示例，而是学习者工作区。每个实验都遵循同一条学习循环：
+
+1. 复制 `learning-log.template.md` 并写下预测；
+2. 运行 Step 0，先证明环境和导入路径正常；
+3. 一次只运行一个 Step，只修改一个概念；
+4. 卡住时依次读取 `hints.md`，记录用了哪一级帮助；
+5. 全部步骤通过后完成反例和迁移挑战；
+6. 最后才对比 `reference/` 或 `projects/`，并解释设计差异。
 
 Windows PowerShell：
 
 ```powershell
 .\scripts\doctor.ps1
-.\scripts\check-unit.ps1 01
+.\scripts\check-unit.ps1 01 -Step 0
+.\scripts\check-unit.ps1 01 -Step 1
 ```
 
-首轮测试失败是正常现象：starter 中保留了需要学习者实现的核心 TODO。不要把整个完成示例复制进来。
+Linux、macOS 或不使用 PowerShell 时，直接运行同一组 pytest：
+
+```bash
+python -m pytest labs/unit01-llm-api/tests -q -k step0
+python -m pytest labs/unit01-llm-api/tests -q -k step1
+```
+
+Step 0 应该直接通过；后续首轮失败是正常现象，因为 starter 保留了核心 TODO。若 Step 0 失败，先修环境，不要误改业务代码。
 
 | 实验 | 核心能力 | 完成项目参考 |
 | --- | --- | --- |
@@ -18,4 +33,4 @@ Windows PowerShell：
 | Unit 11 | 状态路由、reducer、显式终止 | `projects/phase2-agent-core/unit11-langgraph` |
 | Unit 14 | 评估指标、路由准确率、失败分类 | `projects/phase2-agent-core/unit14-rag-agent` |
 
-提交实验时一并提交 `learning-log.md`，记录预测、失败证据、修复和迁移结果。
+当前只有这四个单元拥有完整评测实验，其余单元仍在扩展中。提交实验时一并提交 `learning-log.md`，记录预测、第一失败证据、心智模型变化、反例和迁移结果。

@@ -11,13 +11,35 @@
 
 运行测试前写下：缺少 `choices`、`content=None`、没有 `usage` 时程序应该返回什么，哪些情况必须抛错。
 
-## 实验
-
-完成 `starter/api_boundary.py` 中三个 TODO，然后运行：
+先复制学习日志：
 
 ```powershell
-.\scripts\check-unit.ps1 01
+Copy-Item labs/learning-log.template.md labs/unit01-llm-api/learning-log.md
 ```
+
+## 分步实验
+
+| Step | 目标 | 通过后你应该能解释 |
+| --- | --- | --- |
+| 0 | 导入与公开接口 | 为什么纯解析模块不需要 API Key |
+| 1 | messages 契约 | role、顺序和非空校验为什么属于边界 |
+| 2 | assistant 文本解析 | SDK 响应缺字段时为什么要转成稳定错误 |
+| 3 | token usage | 为什么缺失 usage 与非法 usage 不是一回事 |
+
+一次只运行一步：
+
+```powershell
+.\scripts\check-unit.ps1 01 -Step 0
+.\scripts\check-unit.ps1 01 -Step 1
+```
+
+跨平台等价命令：
+
+```bash
+python -m pytest labs/unit01-llm-api/tests -q -k step1
+```
+
+卡住时运行 `.\scripts\check-unit.ps1 01 -Step 1 -Explain`，再逐级阅读 [hints.md](hints.md)。不要一开始运行全部测试，让三个 TODO 同时制造噪声。
 
 ## 故障实验
 
@@ -34,3 +56,5 @@
 ## 退出卡
 
 为什么“API Key 已配置”不等于模块可以安全 import？响应解析为什么应与 SDK 客户端生命周期分开？
+
+全部完成并写完日志后，才对比 `reference/api_boundary.py`。可用 `.\scripts\check-unit.ps1 01 -Reference` 验证参考实现；重点记录“为什么不同”，不要复制后把测试变绿当作学会。

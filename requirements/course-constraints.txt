@@ -1,0 +1,27 @@
+# Direct-dependency snapshot for the course verification environment.
+#
+# Regeneration policy:
+# 1. Resolve requirements.txt on Python 3.11 and 3.12.
+# 2. Run the full offline suite on Windows and Ubuntu.
+# 3. Update this file and the date below in one reviewed change.
+#
+# Snapshot verified by CI: 2026-08-10
+
+pytest==8.4.2
+openai==2.53.0
+python-dotenv==1.2.2
+rich==15.0.0
+fastapi==0.141.1
+uvicorn==0.52.1
+dashscope==1.26.6
+
+langchain==0.3.30
+langchain-openai==0.3.35
+langchain-core==0.3.86
+langchain-community==0.3.31
+langgraph==0.2.76
+scikit-learn==1.9.0
+
+chromadb==1.5.9
+faiss-cpu==1.15.0
+langchain-chroma==0.2.6

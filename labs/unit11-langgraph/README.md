@@ -7,13 +7,25 @@
 - 设计明确的结束与最大轮次条件；
 - 用状态轨迹解释一次工作流。
 
-## 实验
+## 先预测并记录
 
-不要先导入 LangGraph。完成 `starter/state_machine.py` 的纯函数，并手绘三个状态轨迹，再运行：
+不要先导入 LangGraph。复制学习日志，然后手绘三个状态轨迹：正常结束、调用工具、达到轮次上限。
+
+## 分步实验
+
+| Step | 目标 | 通过证据 |
+| --- | --- | --- |
+| 0 | 纯函数导入 | 不安装/启动图运行时也能验证状态逻辑 |
+| 1 | State 契约 | 非法状态在路由前被拒绝 |
+| 2 | Route 与 stop | 错误和预算耗尽一定终止 |
+| 3 | Reducer | 合并后旧状态快照保持不变 |
 
 ```powershell
-.\scripts\check-unit.ps1 11
+.\scripts\check-unit.ps1 11 -Step 0
+.\scripts\check-unit.ps1 11 -Step 1
 ```
+
+跨平台：`python -m pytest labs/unit11-langgraph/tests -q -k step1`。需要帮助时使用 `.\scripts\check-unit.ps1 11 -Step 1 -Explain` 或 [hints.md](hints.md)。
 
 ## 故障实验
 
@@ -26,3 +38,5 @@
 ## 评分与退出卡
 
 公共测试 40%，状态轨迹 20%，循环故障诊断 20%，迁移挑战 20%。解释 reducer 为什么属于状态契约，而不只是框架语法。
+
+全部完成后再对比 `reference/state_machine.py`。请在日志里回答：参考实现的校验顺序是否与你一致，哪一种更容易定位第一故障点？

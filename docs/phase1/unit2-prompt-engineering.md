@@ -150,11 +150,11 @@ Prompt 里嵌入了 JSON schema（期望格式的样板），AI 会模仿这个�
 
 **无需额外安装**，沿用 Unit 1 的环境和 `.env` 文件。
 
-确认虚拟环境已激活（提示符前有 `(.venv)`）：
+确认虚拟环境已激活（提示符前有 `(.venv-course)`）：
 
 ```powershell
-cd d:\code\my-first-agent
-.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\Activate.ps1
 python -c "import openai; print('[OK] openai', __import__('openai').__version__)"
 ```
 
@@ -247,7 +247,7 @@ def extract_json_with_retry(messages: list, max_retries: int = 3) -> dict:
 如果你只想先看看能不能跑通，做这一件事：
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase1-foundations\unit2-prompt-engineering\prompt_techniques.py
 ```
 
@@ -266,7 +266,7 @@ python projects\phase1-foundations\unit2-prompt-engineering\prompt_techniques.py
 ### 运行 prompt_techniques.py
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase1-foundations\unit2-prompt-engineering\prompt_techniques.py
 ```
 

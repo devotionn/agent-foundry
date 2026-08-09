@@ -101,17 +101,17 @@ Get-ChildItem -Name -Force
 
 ```
 项目结构:
-  d:\code\my-first-agent\
+  C:\path\to\agent-foundry\
     .env                              ← .env 在根目录
     projects\phase1-foundations\unit1-llm-api\
       hello_llm.py                    ← 代码在这里
 
 # ✅ 正确：从项目根目录运行
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase1-foundations\unit1-llm-api\hello_llm.py
 
 # ❌ 错误：从代码目录运行，找不到 .env
-cd d:\code\my-first-agent\projects\phase1-foundations\unit1-llm-api
+cd C:\path\to\agent-foundry\projects\phase1-foundations\unit1-llm-api
 python hello_llm.py
 ```
 
@@ -134,8 +134,8 @@ ModuleNotFoundError: No module named 'dotenv'
 
 ```powershell
 # 确保在虚拟环境内安装
-.venv\Scripts\Activate.ps1
-pip install python-dotenv
+.venv-course\Scripts\Activate.ps1
+python -m pip install -c requirements/course-constraints.txt -r requirements/base.txt
 ```
 
 ---
@@ -153,7 +153,7 @@ pip install python-dotenv
 .env.*.local
 
 # Python 虚拟环境
-.venv/
+.venv-course/
 venv/
 ```
 
@@ -255,7 +255,7 @@ environment:
 
 ```powershell
 # Step 1: 创建 .env 文件
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 New-Item -Name ".env" -ItemType File
 
 # Step 2: 用 VS Code 打开填内容
@@ -279,7 +279,7 @@ Get-ChildItem -Name -Force  # 应出现 .env，不是 .env.txt
 | `python-dotenv`   | 实现 load_dotenv() 的第三方库                        |
 | `os.environ`      | `load_dotenv()` 把 .env 内容注入到这个字典           |
 | `os.getenv()`     | 从 `os.environ` 读取单个值，支持默认值               |
-| 虚拟环境（.venv） | 不同概念：.venv 隔离 Python 包，.env 管理配置值      |
+| 虚拟环境（.venv-course） | 不同概念：.venv-course 隔离 Python 包，.env 管理配置值      |
 | Docker secrets    | 容器化环境下的更安全替代方案                         |
 | CI/CD 环境变量    | GitHub Actions / GitLab CI 的 Secrets 功能，同等作用 |
 

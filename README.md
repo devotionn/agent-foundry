@@ -53,11 +53,13 @@ Learning is evidence-based: reading a unit or running its completed example is p
 
 If you are new to the repo, start here:
 
+- [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md) — set up Python and pass the offline checks first
+- [`labs/unit01-llm-api/README.md`](labs/unit01-llm-api/README.md) — complete one guided learning loop
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)
 - [`docs/CURRICULUM_MAP.md`](docs/CURRICULUM_MAP.md)
 - [`labs/README.md`](labs/README.md)
-- [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md)
-- [`workspaces/README.md`](workspaces/README.md)
+
+Treat `workspaces/` as later Capstone material, not as the first place to start.
 
 ## Quick Start
 
@@ -80,28 +82,43 @@ source .venv-course/bin/activate
 ### 2. Install shared dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 ```
 
-### 3. Configure environment variables
+The constraints file pins direct course dependencies and is the reviewed snapshot used by Windows and Ubuntu CI; `requirements/*.txt` still describe the allowed dependency families. It is not a full transitive, hash-locked environment, so the CI matrix is compatibility evidence rather than bit-for-bit reproducibility.
+
+### 3. Pass the offline checks (no API key required)
+
+```bash
+python projects/phase0-prep/environment_check.py
+python -m pytest labs/unit01-llm-api/tests -q -k step0
+python -m pytest tests/phase1 tests/phase2 tests/phase3 -q
+```
+
+Windows PowerShell also provides guided wrappers:
+
+```powershell
+.\scripts\doctor.ps1
+.\scripts\check-unit.ps1 01 -Step 0
+```
+
+### 4. Optional Live Track: configure a model provider
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Then fill in the required API key in `.env`.
+Only now, if you want to run the explicitly labelled live examples, fill in the provider API key in `.env`. The offline learning path and public tests do not require a key.
 
-### 4. Run the tutorial test suites
+### 5. Continue one unit at a time
 
 ```bash
-python -m unittest discover tests/phase1 -v
-python -m unittest discover tests/phase2 -v
-python -m pytest tests/phase3 -q
+python -m pytest labs/unit01-llm-api/tests -q -k step1
 ```
 
-On Windows, run `.\scripts\doctor.ps1` before starting and `.\scripts\check-unit.ps1 01` for an active-learning lab. Each workspace should keep its own virtual environment instead of installing its dependencies into `.venv-course`.
+Read the failure, make one small change in `starter/`, and run the same step again. Each workspace should keep its own virtual environment instead of installing its dependencies into `.venv-course`.
 
-### 5. Explore the workspaces
+### 6. Explore the workspaces after the learning units
 
 Each workspace has its own setup and runtime instructions:
 
@@ -179,11 +196,13 @@ This is an actively evolving repository. The tutorials are the learning spine, a
 
 如果你第一次进入这个仓库，建议从这里开始：
 
+- [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md) —— 先配置 Python 并通过离线检查
+- [`labs/unit01-llm-api/README.md`](labs/unit01-llm-api/README.md) —— 完成第一个引导式学习闭环
 - [`docs/ROADMAP.md`](docs/ROADMAP.md)
 - [`docs/CURRICULUM_MAP.md`](docs/CURRICULUM_MAP.md)
 - [`labs/README.md`](labs/README.md)
-- [`docs/phase0/environment-setup.md`](docs/phase0/environment-setup.md)
-- [`workspaces/README.md`](workspaces/README.md)
+
+`workspaces/` 是后期 Capstone 材料，不是新手第一站。
 
 ## 快速开始
 
@@ -206,28 +225,43 @@ source .venv-course/bin/activate
 ### 2. 安装共享依赖
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 ```
 
-### 3. 配置环境变量
+约束文件固定课程的直接依赖，是 Windows 与 Ubuntu CI 共用、经过评审的版本快照；`requirements/*.txt` 仍负责表达允许范围。它不是包含全部传递依赖和哈希的完整锁文件，因此 CI 矩阵提供的是兼容性证据，不代表逐字节复现。
+
+### 3. 先通过离线检查（不需要 API Key）
+
+```bash
+python projects/phase0-prep/environment_check.py
+python -m pytest labs/unit01-llm-api/tests -q -k step0
+python -m pytest tests/phase1 tests/phase2 tests/phase3 -q
+```
+
+Windows PowerShell 还可以使用引导脚本：
+
+```powershell
+.\scripts\doctor.ps1
+.\scripts\check-unit.ps1 01 -Step 0
+```
+
+### 4. 可选 Live Track：配置模型服务
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-然后在 `.env` 中填写实际需要的 API Key。
+只有准备运行明确标记为 live 的示例时，才需要在 `.env` 中填写服务商 API Key。离线学习主线和公开测试不需要密钥。
 
-### 4. 运行教程测试
+### 5. 一次只推进一个学习步骤
 
 ```bash
-python -m unittest discover tests/phase1 -v
-python -m unittest discover tests/phase2 -v
-python -m pytest tests/phase3 -q
+python -m pytest labs/unit01-llm-api/tests -q -k step1
 ```
 
-Windows 学习者应先运行 `.\scripts\doctor.ps1`，再用 `.\scripts\check-unit.ps1 01` 进入主动实验。每个 workspace 使用自己的虚拟环境，不要把其依赖安装进课程环境 `.venv-course`。
+阅读这一步的失败信息，只在 `starter/` 中做一小处修改，然后重跑同一步。每个 workspace 使用自己的虚拟环境，不要把其依赖安装进课程环境 `.venv-course`。
 
-### 5. 进入具体工作区
+### 6. 完成学习单元后再进入工作区
 
 每个工作区都有自己的安装、启动和运行说明：
 

@@ -19,7 +19,6 @@ from langgraph.graph.message import add_messages
 
 
 ROOT = Path(__file__).resolve().parents[3]
-load_dotenv(ROOT / ".env")
 
 
 class Invokable(Protocol):
@@ -37,6 +36,7 @@ class ProjectState(TypedDict):
 
 def make_live_llm() -> ChatOpenAI:
     """Create the provider client at the explicit live boundary."""
+    load_dotenv(ROOT / ".env")
     api_key = os.getenv("DASHSCOPE_API_KEY")
     if not api_key:
         raise RuntimeError("DASHSCOPE_API_KEY is required for the optional live track")
@@ -105,13 +105,16 @@ def build_graph(llm: Invokable):
 
     builder = StateGraph(ProjectState)
     builder.add_node("product", product_node)
-    builder.add_node("architecture", architecture_node)
-    builder.add_node("review", review_node)
+    # Node identifiers must not reuse ProjectState field names. Keeping the
+    # execution step and the value it produces distinct also makes graph traces
+    # easier for learners to read.
+    builder.add_node("architecture_step", architecture_node)
+    builder.add_node("review_step", review_node)
     builder.add_node("report", report_node)
     builder.add_edge(START, "product")
-    builder.add_edge("product", "architecture")
-    builder.add_edge("architecture", "review")
-    builder.add_edge("review", "report")
+    builder.add_edge("product", "architecture_step")
+    builder.add_edge("architecture_step", "review_step")
+    builder.add_edge("review_step", "report")
     builder.add_edge("report", END)
     return builder.compile()
 

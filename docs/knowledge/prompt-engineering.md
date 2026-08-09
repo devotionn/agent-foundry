@@ -209,8 +209,8 @@ Prompt Engineering 本身与操作系统无关——它是纯 Python 逻辑。Wi
 **调试 Prompt 的有效方式**：直接改 `-c` 中的内容交互式测试，不用每次写文件：
 
 ```powershell
-cd d:\code\my-first-agent
-.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\Activate.ps1
 python -c "
 from openai import OpenAI
 import os

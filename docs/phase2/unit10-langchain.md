@@ -134,16 +134,16 @@ parser_cases.json  ────► extract_json_object()         ────►
 
 ```powershell
 # 进入项目根目录
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 
 # 激活虚拟环境
-.\.venv\Scripts\Activate.ps1
+.\.venv-course\Scripts\Activate.ps1
 
 # 安装 Phase 2 所需包（如果还没装）
-pip install langchain>=0.3.0 langchain-openai>=0.2.0 langchain-core>=0.3.0
+python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt
 
 # 或者直接安装全量依赖
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 
 # 验证安装
 python -c "import langchain; print(langchain.__version__)"
@@ -166,10 +166,10 @@ DEFAULT_MODEL=qwen-plus
 
 ```bash
 # 激活虚拟环境
-source .venv/bin/activate
+source .venv-course/bin/activate
 
 # 安装
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 
 # 验证
 python -c "import langchain; print(langchain.__version__)"
@@ -242,8 +242,8 @@ unit10-langchain/
 **先跑，再理解代码。**
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 
 # 脚本1：LCEL 映射演示
 python projects/phase2-agent-core/unit10-langchain/lcel_migration.py
@@ -312,11 +312,11 @@ Unit 10 / 结构化链路示例
 
 ```powershell
 # 完整流程
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 
 # 安装所有依赖（包括 LangChain 系列）
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 
 # 运行两个教学脚本
 python projects/phase2-agent-core/unit10-langchain/lcel_migration.py
@@ -326,7 +326,7 @@ python projects/phase2-agent-core/unit10-langchain/structured_chain_lab.py
 如果 `pip install` 很慢，可以换国内镜像：
 
 ```powershell
-pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
 ---
@@ -686,7 +686,7 @@ OutputParser：...
 
 ```powershell
 # 必须从项目根目录运行，不能 cd 进 unit10 目录再跑
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects/phase2-agent-core/unit10-langchain/lcel_migration.py
 ```
 
@@ -710,7 +710,7 @@ pip install langchain-community # 社区工具集成（Unit 12+ 用到）
 
 ```powershell
 # 换清华镜像源
-pip install langchain>=0.3.0 -i https://pypi.tuna.tsinghua.edu.cn/simple
+python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 # 如果版本冲突，先看冲突详情
 pip check
@@ -731,7 +731,7 @@ LLM 有时会输出"伪 JSON"（key 没加引号、用单引号、中文引号�
 
 | 报错                                   | 原因                             | 解决                                 |
 | -------------------------------------- | -------------------------------- | ------------------------------------ |
-| `ModuleNotFoundError: shared`          | 不在项目根目录运行               | `cd d:\code\my-first-agent` 再运行   |
+| `ModuleNotFoundError: shared`          | 不在项目根目录运行               | `cd C:\path\to\agent-foundry` 再运行   |
 | `ValueError: 未找到合法 JSON 对象边界` | 输入既没有代码块也没有 `{`       | 检查 parser_cases.json 的 raw_output |
 | `ValueError: 缺少字段:`                | LLM 输出字段不足                 | 预期行为（invalid 案例），不是 bug   |
 | `ImportError: langchain_openai`        | langchain-openai 没装            | `pip install langchain-openai`       |
@@ -770,7 +770,7 @@ Unit 11：A → (条件) → B 或 C   ← 有向图，有分支/循环/状态�
 这个脚本直接使用 `langchain_core` 里的 `ChatPromptTemplate`、`RunnableLambda` 和 `JsonOutputParser` 组成一条真实 LCEL 链，验证你的 LangChain 包安装是否正确。
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects/phase2-agent-core/unit10-langchain/langchain_runtime_demo.py
 ```
 
@@ -798,7 +798,7 @@ Unit10 LangChain Runtime Demo
 **重要设计保证：`import lcel_real_demo` 不会因为缺少 API Key 报错。** 环境检查在 `main()` 里，不在模块级。这意味着可以在没有 API Key 的环境里对 `build_*` 函数做离线测试。
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 # 确保 .env 里有 DASHSCOPE_API_KEY
 python projects/phase2-agent-core/unit10-langchain/lcel_real_demo.py
 ```

@@ -166,15 +166,15 @@ DASHSCOPE_API_KEY=sk-xxxx
 ### 5.2 验证语法
 
 ```bash
-.venv\Scripts\python.exe -m py_compile projects/phase1-foundations/unit6-memory-context/unit6_shared.py
-.venv\Scripts\python.exe -m py_compile projects/phase1-foundations/unit6-memory-context/memory_assistant.py
+.venv-course\Scripts\python.exe -m py_compile projects/phase1-foundations/unit6-memory-context/unit6_shared.py
+.venv-course\Scripts\python.exe -m py_compile projects/phase1-foundations/unit6-memory-context/memory_assistant.py
 ```
 
 ### 5.3 运行 demo（需要 API Key）
 
 ```bash
 cd projects/phase1-foundations/unit6-memory-context
-..\..\..\..\.venv\Scripts\python.exe demo.py
+..\..\..\..\.venv-course\Scripts\python.exe demo.py
 ```
 
 demo 会逐轮执行 `memory_cases.json` 里的对话，并打印每轮后的记忆状态：
@@ -199,7 +199,7 @@ demo 会逐轮执行 `memory_cases.json` 里的对话，并打印每轮后的记
 ### 5.4 交互模式
 
 ```bash
-.venv\Scripts\python.exe projects/phase1-foundations/unit6-memory-context/memory_assistant.py
+.venv-course\Scripts\python.exe projects/phase1-foundations/unit6-memory-context/memory_assistant.py
 ```
 
 输入 `/inspect` 可以打印当前完整会话状态；输入 `exit` 退出。
@@ -393,9 +393,9 @@ self.path.parent.mkdir(parents=True, exist_ok=True)
 
 ### 离线验证（不需要 API Key）
 
-```bash
-cd d:\code\my-first-agent
-.venv\Scripts\python.exe -m pytest tests/phase1/test_phase1_foundations_offline.py::Unit6Tests -v
+```powershell
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\python.exe -m pytest tests/phase1/test_phase1_foundations_offline.py::Unit6Tests -v
 ```
 
 覆盖的行为：

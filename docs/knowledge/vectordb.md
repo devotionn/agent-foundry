@@ -1,4 +1,4 @@
-﻿# 向量数据库与检索工程化
+# 向量数据库与检索工程化
 
 > **适用单元**：Unit 13+（持久化 RAG、检索选型、索引生命周期管理）
 > **前置知识**：[RAG 基础](rag.md) | [LangChain Core](langchain-core.md)
@@ -297,8 +297,8 @@ results = collection.query(..., where={"year": {"$gte": 2024}})  # 加一个条�
 
 ```powershell
 # Unit 13 本节：无额外安装
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 python projects\phase2-agent-core\unit13-vectordb\vectordb_basics_new.py
 python projects\phase2-agent-core\unit13-vectordb\persistent_rag.py
 

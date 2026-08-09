@@ -38,12 +38,15 @@ def main() -> None:
     print(f"Python version: {sys.version.split()[0]}")
     print()
 
-    print_check("Python >= 3.10", sys.version_info >= (3, 10), sys.version.split()[0])
+    supported_python = (3, 11) <= sys.version_info[:2] <= (3, 12)
+    print_check("Python 3.11 or 3.12", supported_python, sys.version.split()[0])
     print_check("Repository root exists", ROOT.exists(), str(ROOT))
     print_check("Running from repo root", Path.cwd().resolve() == ROOT.resolve(), str(Path.cwd()))
     print_check("Virtual environment active", is_venv_active(), sys.prefix)
     print_check(".env.example exists", (ROOT / ".env.example").exists(), str(ROOT / ".env.example"))
-    print_check(".env exists", (ROOT / ".env").exists(), str(ROOT / ".env"))
+    env_exists = (ROOT / ".env").exists()
+    env_detail = str(ROOT / ".env") if env_exists else "not configured (optional Live Track only)"
+    print(f"[OPTIONAL] .env: {env_detail}")
 
     print_module_group("Base dependencies", BASE_MODULES)
     print_module_group("Phase 2 framework dependencies", PHASE2_MODULES)
@@ -54,13 +57,13 @@ def main() -> None:
         print("- First run commands from the repository root.")
     elif not is_venv_active():
         print("- Activate your virtual environment before continuing.")
-        print("- Windows fallback: .\\.venv\\Scripts\\python.exe <your_command>")
-    elif not (ROOT / ".env").exists():
-        print("- Copy .env.example to .env before online demos.")
+        print("- Windows fallback: .\\.venv-course\\Scripts\\python.exe <your_command>")
     elif not all(has_module(name) for name in BASE_MODULES):
-        print("- Install base dependencies: pip install -r requirements/base.txt")
+        print("- Install base dependencies: python -m pip install -c requirements/course-constraints.txt -r requirements/base.txt")
     else:
         print("- Environment basics look good. You can start Phase 1 / Unit 1.")
+        if not env_exists:
+            print("- Optional later: copy .env.example to .env before a labelled live demo.")
 
 
 if __name__ == "__main__":

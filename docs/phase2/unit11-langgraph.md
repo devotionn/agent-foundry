@@ -4,6 +4,7 @@
 > **项目目录**：`projects/phase2-agent-core/unit11-langgraph/`  
 > **核心技术**：State / Node / Edge / Router / Reducer / thread summary  
 > **前置**：Unit 10（LangChain LCEL）完成
+> **主动实验**：[先用纯函数掌握状态、路由和不可变追加](../../labs/unit11-langgraph/README.md)
 
 ---
 
@@ -180,16 +181,16 @@ thread_cases.json 中的一条记录：
 
 ```powershell
 # 进入项目根目录
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 
 # 激活虚拟环境
-.\.venv\Scripts\Activate.ps1
+.\.venv-course\Scripts\Activate.ps1
 
 # 安装 LangGraph（如果还没装）
-pip install langgraph>=0.2.0
+python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt
 
 # 或者全量安装
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 
 # 验证安装
 python -c "import langgraph; print(langgraph.__version__)"
@@ -203,8 +204,8 @@ python -c "from langgraph.graph import StateGraph; print('OK')"
 ## 5. Linux 生产认知
 
 ```bash
-source .venv/bin/activate
-pip install -r requirements.txt
+source .venv-course/bin/activate
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 python -c "import langgraph; print(langgraph.__version__)"
 ```
 
@@ -310,8 +311,8 @@ unit11-langgraph/
 **先跑，再理解代码。**
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 
 python projects/phase2-agent-core/unit11-langgraph/state_graph_lab.py
 ```
@@ -367,11 +368,11 @@ Unit 11 / 工具编排示例
 ## 8. 安装与运行
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 
 # 安装（全量）
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 
 # 运行两个教学脚本
 python projects/phase2-agent-core/unit11-langgraph/state_graph_lab.py
@@ -718,7 +719,7 @@ python test_real_graph.py
 
 ```powershell
 # 必须从项目根目录运行
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects/phase2-agent-core/unit11-langgraph/state_graph_lab.py
 ```
 
@@ -727,9 +728,9 @@ python projects/phase2-agent-core/unit11-langgraph/state_graph_lab.py
 LangGraph 依赖特定版本的 `langchain-core`：
 
 ```powershell
-pip install langgraph>=0.2.0 langchain-core>=0.3.0
+python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt
 # 或者让 pip 自动解析
-pip install -r requirements.txt
+python -m pip install -c requirements/course-constraints.txt -r requirements.txt
 ```
 
 ### 问题3：真实 LangGraph 代码里 `operator.add` 不起作用，messages 被覆盖了
@@ -778,10 +779,10 @@ summary = summarize_thread(messages, topic_keywords={"MyTopic": "CustomLabel"})
 
 | 报错                                           | 原因                                | 解决                                 |
 | ---------------------------------------------- | ----------------------------------- | ------------------------------------ |
-| `ModuleNotFoundError: shared`                  | 不在项目根目录                      | `cd d:\code\my-first-agent`          |
+| `ModuleNotFoundError: shared`                  | 不在项目根目录                      | `cd C:\path\to\agent-foundry`          |
 | `TypeError: 'NoneType' object is not iterable` | State 里某字段初始值是 None         | 初始化 State 时给 messages 一个 `[]` |
 | `KeyError: 'tool'` in conditional_edges        | 路由函数返回值和 mapping key 不匹配 | 检查字符串完全一致                   |
-| `ImportError: langgraph.graph`                 | LangGraph 未安装                    | `pip install langgraph>=0.2.0`       |
+| `ImportError: langgraph.graph`                 | LangGraph 未安装                    | `python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt`       |
 | `InvalidUpdateError`                           | Node 返回了完整 State 而非 delta    | 只返回"这一步改了什么"的字段         |
 
 ---
@@ -817,7 +818,7 @@ Unit 12：检索系统  → 外部文档怎么切块、怎么检索、怎么喂�
 这个脚本直接使用 `langgraph.graph.StateGraph`、`START`、`END` 构建一张真实可运行的状态图，验证你的 LangGraph 包安装是否正确。
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects/phase2-agent-core/unit11-langgraph/langgraph_runtime_demo.py
 ```
 
@@ -844,7 +845,7 @@ Unit11 LangGraph Runtime Demo
 **这是本节最重要的实战脚本。** 用 LangGraph 的 `create_react_agent` + `MemorySaver` 搭建一个具备工具调用和多轮记忆的真实 Agent，并展示其内部的 StateGraph 结构。
 
 ```powershell
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 # 确保 .env 里有 DASHSCOPE_API_KEY
 python projects/phase2-agent-core/unit11-langgraph/react_agent_real.py
 ```

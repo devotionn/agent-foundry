@@ -201,8 +201,8 @@ batch_tasks
 在仓库根目录打开 PowerShell：
 
 ```powershell
-cd d:\code\my-first-agent
-.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.venv-course\Scripts\Activate.ps1
 ```
 
 确认环境变量能读到：

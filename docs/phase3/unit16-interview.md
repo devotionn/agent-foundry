@@ -1,7 +1,7 @@
 # Phase 3 / Unit 16 — 简历与面试准备
 
-> **编号说明**：Phase 3 单元接续 Phase 2 全局编号，使用 Unit 15（作品集）/ Unit 16（面试）/ Unit 17（进阶），与 Phase 1（1–9）和 Phase 2（10–14）完全更接，无编号重叠。
-> **运行说明**：`interview_prep.py` 调用**真实 LLM API**，需要配置 `.env`。未配置时自动进入离线模式，仍可查看题库和样例。
+> **编号说明**：Phase 3 单元接续 Phase 2 全局编号，使用 Unit 15（作品集）/ Unit 16（面试）/ Unit 17（进阶），与 Phase 1（1–9）和 Phase 2（10–14）完整衔接，无编号重叠。
+> **运行说明**：`interview_prep.py` 默认进入完全离线练习，不读取密钥、不创建客户端。只有在先写出自己的答案后，才使用 `--live` 显式请求模型反馈。
 > **前置要求**：请先完成 Unit 15（`portfolio_builder.py`）并生成 `data/portfolio_report.md`，再使用本单元的面试素材——确保练习的项目经历来自你真实做过的代码。
 
 ## 学习目标
@@ -38,16 +38,8 @@
 | 如何实现并发调用多个工具后合并结果？                        | 并发设计 |
 | 条件边 `add_conditional_edges` 和 `add_edge` 的区别？       | 图结构   |
 
-**参考答案（MemorySaver vs SqliteSaver）**：
-`MemorySaver` 存内存，服务重启即丢失，用于开发测试。生产中应换 `SqliteSaver`（本地单机）或 `PostgresSaver`（分布式），两者接口完全相同，切换只需改一行：
-
-```python
-# 开发
-checkpointer = MemorySaver()
-# 生产
-from langgraph.checkpoint.sqlite import SqliteSaver
-checkpointer = SqliteSaver.from_conn_string("./checkpoints.db")
-```
+**参考答案（内存 checkpoint vs 持久化 checkpoint）**：
+内存实现适合本地学习和短生命周期测试，进程结束后状态不会保留。生产选型还要验证持久性、并发、连接管理、部署拓扑和恢复策略，不能简化成“换一行 import”。当前课程依赖没有安装 SQLite/Postgres checkpoint 扩展，因此这里不提供不可运行的粘贴代码；真正采用某个后端时，应先按该版本官方文档做最小实验，并把依赖和恢复测试纳入 CI。
 
 ---
 
@@ -80,10 +72,10 @@ CRAG：检索 → grade（评估相关性）→
 | 题目                               | 考察点   |
 | ---------------------------------- | -------- |
 | FAISS 三种索引各适合什么数据规模？ | 索引选型 |
+| ChromaDB 元数据过滤如何组合？      | 使用细节 |
+| 向量数据库和传统数据库的本质区别？ | 概念理解 |
 
 > **本仓库说明**：unit13-vectordb 实现了 Flat 和 HNSW 两种索引（IVFFlat 未实现）。回答时说明 Flat / IVF / HNSW 的原理和选型即可；如被追问具体代码，可说明当前仓库实现了 Flat + HNSW 的对比演示。
-> | ChromaDB 元数据过滤语法？ | 使用细节 |
-> | 向量数据库和传统数据库的本质区别？ | 概念理解 |
 
 ---
 
@@ -115,8 +107,8 @@ CRAG：检索 → grade（评估相关性）→
 | 原版（含糊）              | 优化版（量化）                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------ |
 | 用 LangChain 做了个 Agent | 基于 LangGraph StateGraph + LocalEmbeddings 构建 RAG Agent，关键词路由 + eval_runner 批量评估          |
-| 做了个 RAG 系统           | 构建 RAG 系统（手写 chunk_text + LocalEmbeddings 词频检索），支持来源追溯，chunk_size 调优后召回率提升 |
-| 实现异步调用              | asyncio.gather + Semaphore 并发 API 调用，相比同步版本响应速度提升                                     |
+| 做了个 RAG 系统           | 构建 RAG 系统（手写 chunk_text + LocalEmbeddings 词频检索），建立固定问题集并记录 chunk_size 对照结果   |
+| 实现异步调用              | 用 asyncio.gather + Semaphore 实现受控并发，并保留同步/并发耗时对照脚本；提升幅度填写本人实测结果       |
 
 ### 2.2 AI 工程师简历模板
 
@@ -124,8 +116,8 @@ CRAG：检索 → grade（评估相关性）→
 技术栈：LangGraph / LocalEmbeddings / eval_runner / Python asyncio
 
 • 构建 [系统类型]，实现 [核心功能]，处理 [数据规模]
-• 采用 [技术亮点] 解决 [具体问题]（如：LocalEmbeddings 词频检索，可替换为生产嵌入模型）
-• 集成评估框架（eval_runner.py），批量测试 RAG 准确率，建立可复现的测试基线
+• 采用 [技术亮点] 处理 [具体问题]，并写清它尚未解决的边界
+• 集成评估框架（eval_runner.py），在 [样本量] 条数据上分别记录 route accuracy、retrieval hit@k、citation coverage 或 keyword coverage；不要统称“RAG 准确率”
 ```
 
 ---
@@ -145,14 +137,17 @@ R（Result）：  量化结果     — 数字/对比
 
 **改造前**：
 
-> "我做了一个 RAG Agent，用了 LangGraph 和 LocalEmbeddings。一开始检索质量不稳定，词频匹配没法处理同义词，调小 chunk_size 之后召回率明显变好了，后来用 eval_runner.py 写了批量评估，可以跑多个测试问题。"
+> "我做了一个 RAG Agent，用了 LangGraph 和 LocalEmbeddings，也写了一个批量评估脚本。"
 
 **STAR 改造后**：
 
-> **S**：用词频检索（LocalEmbeddings）构建 RAG Agent 时，chunk_size 过大导致召回率不稳定。  
-> **T**：需识别检索失败根因并建立可量化的改进标准。  
-> **A**：① 分析 chunk_text() 的 chunk_size 参数对词频覆盖率的影响，调整至 140 chars；② 编写 eval_runner.py 批量评估脚本，对每个测试问题记录检索覆盖率和回答质量。  
-> **R**：建立可复现的离线评估基线，无 API 依赖，可随代码变更持续跟踪准确率。
+> **S**：固定问题集中出现同义表达无法被词频检索命中的失败案例。
+>
+> **T**：把“检索失败”和“生成失败”分开，并建立可复现的对照方法。
+>
+> **A**：① 固定问题集与数据版本；② 比较两种 chunk_size，对每题分别记录 retrieval hit@k、keyword coverage 和 citation coverage；③ 保存失败案例。
+>
+> **R**：产出两组可复查报告和明确的词频检索局限；结论只适用于该数据集，不把关键词覆盖称为答案正确率。
 
 ---
 
@@ -174,6 +169,20 @@ R（Result）：  量化结果     — 数字/对比
 | ------------------- | -------------------------------------------------------------- |
 | `interview_prep.py` | 5 个演示：技术题自测、模拟面试官、简历优化、STAR法则、综合打分 |
 
+先运行单个离线练习：
+
+```bash
+python projects/phase3-landing/unit16-interview/interview_prep.py --demo star
+```
+
+需要生成题库文件时显式写出：
+
+```bash
+python projects/phase3-landing/unit16-interview/interview_prep.py --write-bank
+```
+
+可选 Live Track（需要 `.env`）使用 `--live`。模型只能提供追问和反馈，简历指标仍必须来自你自己的测试证据，禁止让模型编造百分比。
+
 ---
 
 ## 6. 面试作战清单
@@ -183,12 +192,12 @@ R（Result）：  量化结果     — 数字/对比
 - [ ] 简历每条项目描述都有量化数据（评估指标 / 调优对比 / 代码规模）
 - [ ] GitHub README 包含：架构图 + 快速开始 + 评估结果
 - [ ] 能用 2 分钟流畅介绍两个核心项目（STAR 结构）
-- [ ] 准备好 3 个"技术深挖"话题：route_query() 关键词路由原理 / LocalEmbeddings 设计取舍 / MemorySaver vs SqliteSaver
+- [ ] 准备好 3 个"技术深挖"话题：route_query() 关键词路由原理 / LocalEmbeddings 设计取舍 / 内存与持久化 checkpoint 的工程边界
 - [ ] 准备好 1 个失败案例（LocalEmbeddings 词频匹配局限 → 如何发现 → 如何量化 → 生产升级路径）
 
 **面试当天策略**：
 
-1. 主动提 LocalEmbeddings 的可替换设计 — 体现工程抽象思维（"换一行代码，上层不变"）
+1. 主动提 LocalEmbeddings 的适配边界——可以通过 adapter 尽量保持上层契约，但替换真实 embedding/vector store 后仍需重新验证向量维度、持久化、阈值和检索集成
 2. 主动提 eval_runner.py 批量评估 — 有测试框架立刻区别于"只能肉眼看结果"的候选人
 3. 主动提 route_query() 关键词路由 → LLM 路由的升级路径 — 展示"当前实现 + 下一步"的设计意识
 4. 诚实说 LocalEmbeddings 的语义局限性 + 知道生产替换方案 — 展示工程诚信，比吹牛更有说服力

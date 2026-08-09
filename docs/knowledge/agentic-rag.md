@@ -1,4 +1,4 @@
-﻿# Agentic RAG — 速查知识卡
+# Agentic RAG — 速查知识卡
 
 > **一句大白话**：Agentic RAG = 普通 RAG + 决策层。系统在检索前先判断"查哪个库"，检索后判断"结果够不够用"，多次失败后有兜底策略，改动后有评测证明"没改坏"。
 
@@ -188,8 +188,8 @@ print(judge("先检索再拼 Prompt 最后生成", ["检索","Prompt","生成"])
 
 ```powershell
 # 运行决策演示
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 python projects\phase2-agent-core\unit14-rag-agent\rag_agent_graph.py
 
 # 运行评测演示

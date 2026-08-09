@@ -2,6 +2,7 @@
 
 > **一句大白话**：这节课把前三节学的 RAG 管道（Unit 12）、索引工程化（Unit 13）用 LangGraph 风格的决策函数串起来，加上"真的会评测自己"的离线评估模块——Phase 2 的收官之作。
 > **本节完全离线**：路由用关键词匹配，评判用关键词覆盖，不调任何 API，全部本地运行。
+> **主动实验**：[先实现评测契约，再回来看完整 Agent](../../labs/unit14-rag-eval/README.md)
 
 ---
 
@@ -170,10 +171,10 @@ data/eval_cases.json
 
 ```powershell
 # 确认 venv 已激活
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 
-# 确认 Python >= 3.9
+# 确认课程验证版本为 Python 3.11 或 3.12
 python --version
 
 # 不需要 pip install 任何额外内容！
@@ -318,10 +319,10 @@ Unit 14 / 离线评测演示
 
 ```powershell
 # 从项目根目录运行（必须！shared/ 在 phase2-agent-core/ 下）
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 
 # 激活虚拟环境
-.\.venv\Scripts\Activate.ps1
+.\.venv-course\Scripts\Activate.ps1
 
 # 决策演示：路由 + 质量判断 + 下一步选择
 python projects\phase2-agent-core\unit14-rag-agent\rag_agent_graph.py
@@ -334,7 +335,7 @@ python projects\phase2-agent-core\unit14-rag-agent\eval_runner.py
 
 ```bash
 cd ~/my-first-agent
-source .venv/bin/activate
+source .venv-course/bin/activate
 python projects/phase2-agent-core/unit14-rag-agent/rag_agent_graph.py
 python projects/phase2-agent-core/unit14-rag-agent/eval_runner.py
 ```
@@ -802,7 +803,7 @@ cd projects\phase2-agent-core\unit14-rag-agent
 python rag_agent_graph.py
 
 # ✅ 正确
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase2-agent-core\unit14-rag-agent\rag_agent_graph.py
 ```
 
@@ -877,7 +878,7 @@ pathlib.Path("data/eval_cases.json").write_text(
 
 ## 18. 真实框架最小实验
 
-本单元现在新增了 [langgraph_rag_runtime.py](/d:/code/my-first-agent/projects/phase2-agent-core/unit14-rag-agent/langgraph_rag_runtime.py)。这不是离线规则函数的再包装，而是用真实 `StateGraph` 把 `route -> retrieve -> answer` 串成一张可执行图，并复用了本单元已有的知识库和离线评测。
+本单元现在新增了 [langgraph_rag_runtime.py](../../projects/phase2-agent-core/unit14-rag-agent/langgraph_rag_runtime.py)。这不是离线规则函数的再包装，而是用真实 `StateGraph` 把 `route -> retrieve -> answer` 串成一张可执行图，并复用了本单元已有的知识库和离线评测。
 
 ```powershell
 python projects/phase2-agent-core/unit14-rag-agent/langgraph_rag_runtime.py

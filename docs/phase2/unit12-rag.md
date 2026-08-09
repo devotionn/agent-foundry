@@ -1,4 +1,4 @@
-﻿# Unit 12 — 最小 RAG 管道：让模型先查资料再回答
+# Unit 12 — 最小 RAG 管道：让模型先查资料再回答
 
 > **一句大白话**：RAG = 在回答之前先从文档里检索相关片段，再把片段拼进 Prompt，让模型有据可查地作答。
 > **本节完全离线**：embedding 用本地词频算法，答案用离线模板生成，**不消耗任何 API Token**。
@@ -208,9 +208,9 @@ class GroundedAnswerResult:
 
 ```powershell
 # 确认 venv 已激活
-.\.venv\Scripts\Activate.ps1
+.\.venv-course\Scripts\Activate.ps1
 
-# 确认 Python 版本 >= 3.9
+# 确认课程验证版本为 Python 3.11 或 3.12
 python --version
 
 # 不需要额外安装任何包
@@ -274,7 +274,7 @@ pip install sentence-transformers
 
 **Unit 13 会完整演示** 如何把 `RealEmbeddings` 接入 ChromaDB 持久化向量库——届时 RAG 才真正具备生产可用性。如果你想提前尝试，可以直接把本节的 `retrieve_chunks(..., embedding_model=LocalEmbeddings())` 改成 `retrieve_chunks(..., embedding_model=RealEmbeddings())` 并安装 `sentence-transformers`。
 
-> 更多 embedding 选型对比见 [docs/knowledge/vectordb.md](../../knowledge/vectordb.md)。
+> 更多 embedding 选型对比见 [docs/knowledge/vectordb.md](../knowledge/vectordb.md)。
 
 ---
 
@@ -408,10 +408,10 @@ LCEL 的核心不是"会写 `|` 符号"，而是把 Phase 1 里分散的三段�
 
 ```powershell
 # 进入项目根目录（必须从这里运行，否则 shared/ 找不到）
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 
 # 激活虚拟环境
-.\.venv\Scripts\Activate.ps1
+.\.venv-course\Scripts\Activate.ps1
 
 # 步骤①②③④：读文档、切块、检索演示
 python projects\phase2-agent-core\unit12-rag\retrieval_basics.py
@@ -424,7 +424,7 @@ python projects\phase2-agent-core\unit12-rag\local_rag_qa.py
 
 ```bash
 cd ~/my-first-agent
-source .venv/bin/activate
+source .venv-course/bin/activate
 python projects/phase2-agent-core/unit12-rag/retrieval_basics.py
 python projects/phase2-agent-core/unit12-rag/local_rag_qa.py
 ```
@@ -579,11 +579,11 @@ def cosine_similarity(left: Counter[str], right: Counter[str]) -> float:
 
 **一句大白话：** 两段文字各自变成"词频向量"后，算它们方向有多接近。
 
-- **score = 1.0**：两段文字用词完全相同（比如文字复制粘贴）
-- **score 接近 0.5**：有大量共同词，高度相关
-- **score = 0.0**：没有任何共同词，完全无关
+- **score = 1.0**：两个非零词频向量方向相同；它们可能是相同比例的词频分布，并不要求原文完全相同
+- **score 接近 0.5**：在当前向量化方式下有一定重合；不能脱离模型、语料和任务把 `0.5` 固定解释成“高度相关”
+- **score = 0.0**：在本节使用的非负词频特征中没有重合；这不等于两段文字在语义上完全无关
 
-本节问题2、3的 Top-2/3 之所以得 0.0，正是因为 query 和那些 chunk 没有共同的词（字）。
+本节问题2、3的 Top-2/3 之所以得 0.0，是因为 query 和那些 chunk 在这个简化特征空间里没有共同词（字）。这正好说明：分数的含义由表示方法决定，不能把词面相似度当成语义真值。
 
 ### 9.5 `retrieve_chunks()` — 检索 TopK 最相关块
 
@@ -953,7 +953,7 @@ cd projects\phase2-agent-core\unit12-rag
 python retrieval_basics.py
 
 # ✅ 正确做法
-cd d:\code\my-first-agent
+cd C:\path\to\agent-foundry
 python projects\phase2-agent-core\unit12-rag\retrieval_basics.py
 ```
 

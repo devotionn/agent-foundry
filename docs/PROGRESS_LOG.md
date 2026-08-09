@@ -1,4 +1,4 @@
-﻿# 学习进度日志 — My First Agent
+# 学习进度日志 — My First Agent
 
 > **开始日期**：2026 年 3 月 24 日
 > **目标**：从零基础构建 LLM/Agent 完整项目，6 个月内找到 AI 开发相关工作
@@ -21,8 +21,8 @@
 
 | 项目            | 值                                              |
 | --------------- | ----------------------------------------------- |
-| Python 虚拟环境 | .venv（d:/code/my-first-agent/.venv）           |
-| 运行命令示例    | .venv\Scripts\python.exe projects\...\script.py |
+| Python 虚拟环境 | .venv-course（C:\path\to\agent-foundry/.venv-course）           |
+| 运行命令示例    | .venv-course\Scripts\python.exe projects\...\script.py |
 | 操作系统        | Windows（PowerShell，GBK 编码，不可用 emoji）   |
 | LLM 额外参数    | extra_body={"enable_thinking": False}           |
 | .env 位置       | 项目根目录 .env，不提交 Git                     |
@@ -48,8 +48,8 @@ httpx                          # Unit 9 HTTP 接口测试用
 rich                           # Unit 5 CLI 界面
 ```
 
-> 安装命令：pip install -r requirements.txt
-> 国内镜像：pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+> 安装命令：python -m pip install -c requirements/course-constraints.txt -r requirements.txt
+> 国内镜像：python -m pip install -c requirements/course-constraints.txt -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 ---
 
@@ -98,8 +98,8 @@ class LocalEmbeddings:
 **自检命令**：
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 python projects/phase0-prep/environment_check.py
 ```
 
@@ -440,8 +440,8 @@ eval_cases.json
 #### 启动命令
 
 ```powershell
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 cd projects\phase1-foundations\unit9-service-api
 uvicorn app:app --reload
 ```
@@ -784,7 +784,7 @@ Agentic RAG（Unit 14）：有决策层的系统
 
 **路径**：projects/phase3-landing/unit16-interview/
 **文档**：docs/phase3/unit16-interview.md
-**运行方式**：调用真实 LLM API，需要配置 `.env`
+**运行方式**：默认离线练习；只有显式传入 `--live` 才读取 `.env` 并请求模型反馈
 
 #### 交付物
 
@@ -799,14 +799,14 @@ Agentic RAG（Unit 14）：有决策层的系统
 
 **路径**：projects/phase3-landing/unit17-advanced/
 **文档**：docs/phase3/unit17-advanced.md
-**运行方式**：Demo 1（MCP）完全离线。Demo 2/3/4/5 调用真实 LLM API，需要配置 `.env`
+**运行方式**：`advanced_topics.py` 完全离线；`advanced_topics_real.py` 是显式可选的真实 LangGraph + 模型轨道
 
 #### 交付物
 
 | 文件                    | 内容                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| advanced_topics.py      | 5 个演示：MCP 协议 / 多 Agent（顺序调用版）/ 框架选型 / 健壮性 / 技术选型报告                          |
-| advanced_topics_real.py | 真实 LangGraph StateGraph 多 Agent 流水线（Demo 2 的图编排强化版，推荐在 advanced_topics.py 之后运行） |
+| advanced_topics.py      | 教学工具目录 / AST 安全计算 / 确定性多角色工作流 / 证据驱动 ADR（默认离线）                            |
+| advanced_topics_real.py | 可注入 Fake 的真实 LangGraph StateGraph；仅 `main()` 的 live 边界读取配置并创建模型客户端              |
 
 ---
 
@@ -819,8 +819,8 @@ Agentic RAG（Unit 14）：有决策层的系统
 | Phase 0  |   1    |     1      |    1     |
 | Phase 1  |   9    |    18+     |    9     |
 | Phase 2  |   5    |    15+     |    5     |
-| Phase 3  |   3    |     3      |    3     |
-| **合计** | **18** |  **37+**   |  **18**  |
+| Phase 3  |   3    |     4      |    3     |
+| **合计** | **18** |  **38+**   |  **18**  |
 
 ---
 

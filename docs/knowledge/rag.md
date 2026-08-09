@@ -1,4 +1,4 @@
-﻿# RAG（检索增强生成）— 让模型先查资料再回答
+# RAG（检索增强生成）— 让模型先查资料再回答
 
 > **适用单元**：Unit 12+（贯穿所有 RAG 相关开发）
 > **前置知识**：[LangChain Core](langchain-core.md) | [LangGraph](langgraph.md)
@@ -297,8 +297,8 @@ for q, expected_source in test_cases:
 
 ```powershell
 # Unit 12（无需额外安装，LocalEmbeddings 纯标准库）
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
 python projects\phase2-agent-core\unit12-rag\retrieval_basics.py
 python projects\phase2-agent-core\unit12-rag\local_rag_qa.py
 

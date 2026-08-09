@@ -1,4 +1,4 @@
-﻿# LangGraph — 有状态的 Agent 工作流框架
+# LangGraph — 有状态的 Agent 工作流框架
 
 > **适用单元**：Unit 11+（贯穿 Phase 2 所有 Agent 开发）  
 > **关联文档**：[Unit 11 教程](../phase2/unit11-langgraph.md) | [LangChain Core](langchain-core.md)  
@@ -333,9 +333,9 @@ graph.invoke({"messages": [], "route": ""})
 
 ```powershell
 # 安装
-cd d:\code\my-first-agent
-.\.venv\Scripts\Activate.ps1
-pip install langgraph>=0.2.0
+cd C:\path\to\agent-foundry
+.\.venv-course\Scripts\Activate.ps1
+python -m pip install -c requirements/course-constraints.txt -r requirements/phase2.txt
 
 # 验证
 python -c "from langgraph.graph import StateGraph, END; print('OK')"

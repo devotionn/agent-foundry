@@ -26,7 +26,7 @@
 
 解决的问题：
 
-- `.venv` 不会建
+- `.venv-course` 不会建
 - `.env` 不会配
 - `ModuleNotFoundError` 不会看
 - 路径和命令行不熟
